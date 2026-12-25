@@ -165,6 +165,25 @@
   .character-picture canvas { display: block; width: 84%; height: 84%; image-rendering: pixelated; }
   .character-name { font-size: clamp(13px, 2.4vw, 15px); font-weight: 800; white-space: nowrap; }
   .character-size { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  dialog.character-preview {
+    width: min(470px, calc(100% - 28px)); height: max-content; max-height: calc(100dvh - 28px);
+    margin: auto; border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 16px 50px #342b2440; overflow: auto; touch-action: pan-y;
+  }
+  dialog.character-preview[open] { display: block; }
+  .character-preview::backdrop { background: #28292064; }
+  .character-preview-head { padding: 13px 16px 11px; }
+  .character-preview-head h2 { font-size: 19px; }
+  .character-preview-image {
+    display: grid; place-items: center; padding: 10px 13px; background: #eeede3;
+    background-image: radial-gradient(#aeac9b .65px, transparent .65px); background-size: 13px 13px;
+  }
+  .character-preview-image canvas {
+    display: block; width: 100%; max-width: max(110px, min(100%, calc(100dvh - 185px)));
+    height: auto; box-shadow: 0 2px 7px #342b2433;
+  }
+  .character-preview-actions { display: flex; justify-content: space-between; gap: 8px; padding: 10px 13px; }
+  .character-preview-actions .button { min-height: 48px; }
   .more-patterns { margin-bottom: 32px; }
   .more-patterns summary { color: var(--green); cursor: pointer; font-weight: 750; padding-block: 7px; }
   .more-patterns[open] .library-categories { margin-top: 7px; }
@@ -234,7 +253,7 @@
 <main class="wrap">
   <div class="intro">
     <h1 id="library-title">選一張圖，開始拼豆</h1>
-    <p>點一下喜歡的角色，就會打開圖紙。</p>
+    <p>點角色預覽圖紙，準備好了再按「拼豆模式」。</p>
   </div>
   <section class="library" aria-labelledby="library-title">
     <div class="gallery-controls">
@@ -275,11 +294,11 @@
       <div class="adjustments">
         <div class="field">
           <div class="field-head"><label for="size">最長邊格數</label><output id="size-value" for="size"></output></div>
-          <input id="size" type="range" min="8" max="100" value="24">
+          <input id="size" type="range" min="8" max="100" value="34">
         </div>
         <div class="field">
           <div class="field-head"><label for="colors">色數上限</label><output id="colors-value" for="colors"></output></div>
-          <input id="colors" type="range" min="2" max="24" value="12">
+          <input id="colors" type="range" min="2" max="32" value="12">
         </div>
       </div>
     </section>
@@ -335,6 +354,17 @@
     </div>
   </details>
 </main>
+<dialog class="character-preview" id="character-preview" aria-labelledby="character-preview-title">
+  <div class="character-preview-head">
+    <h2 id="character-preview-title" tabindex="-1"></h2>
+    <p class="subtle" id="character-preview-size"></p>
+  </div>
+  <div class="character-preview-image" id="character-preview-image"></div>
+  <div class="character-preview-actions">
+    <button type="button" class="button" id="close-character-preview">返回選圖</button>
+    <button type="button" class="button primary" id="begin-character">拼豆模式</button>
+  </div>
+</dialog>
 <dialog id="mode" aria-label="拼豆模式">
   <div class="mode-head">
     <div>
@@ -751,6 +781,7 @@
 const $ = (selector) => document.querySelector(selector);
 const fileInput = $("#file");
 const sizeInput = $("#size");
+const defaultGridSize = Number(sizeInput.defaultValue);
 const colorInput = $("#colors");
 const codesInput = $("#codes");
 const dialog = $("#mode");
@@ -1165,7 +1196,7 @@ $("#sample").addEventListener("click", () => {
   sourceLabel.textContent = "草莓範例";
   sourceLabel.removeAttribute("title");
   $("#sample").hidden = true;
-  sizeInput.value = 24;
+  sizeInput.value = defaultGridSize;
   colorInput.value = 12;
   showError();
   updatePattern();
@@ -1339,17 +1370,69 @@ $("#download").addEventListener("click", () => {
 });
 
 const groups = JSON.parse($("#preset-data").textContent);
+const characterPreview = $("#character-preview");
+let selectedCharacter = null;
 
-function presetCard(entry, variant) {
-  const { colors, rows } = entry[variant];
-  const width = rows[0].length;
-  const height = rows.length;
+function presetPattern({ colors, rows }) {
   const palette = colors.map((hex, index) => ({
     hex,
     rgb: hex.slice(1).match(/../g).map((value) => parseInt(value, 16)),
     code: String(index + 1),
   }));
-  const cells = rows.flatMap((row) => Array.from(row, (key) => key === "." ? null : palette[key.charCodeAt(0) - 65]));
+  // Fit the occupied cells on the board without enlarging smaller designs.
+  const activeRows = rows.filter((row) => /[A-Z]/.test(row));
+  const top = rows.indexOf(activeRows[0]);
+  const bottom = rows.lastIndexOf(activeRows.at(-1));
+  const left = Math.min(...activeRows.map((row) => row.search(/[A-Z]/)));
+  const right = Math.max(...activeRows.map((row) => row.search(/\.*$/) - 1));
+  const artworkWidth = right - left + 1;
+  const artworkHeight = bottom - top + 1;
+  const ratio = Math.min(1, defaultGridSize / Math.max(artworkWidth, artworkHeight));
+  const scaledWidth = Math.max(1, Math.round(artworkWidth * ratio));
+  const scaledHeight = Math.max(1, Math.round(artworkHeight * ratio));
+  const offsetX = Math.floor((defaultGridSize - scaledWidth) / 2);
+  const offsetY = Math.floor((defaultGridSize - scaledHeight) / 2);
+  const cells = Array(defaultGridSize * defaultGridSize).fill(null);
+  for (let y = 0; y < scaledHeight; y++) {
+    const sourceRow = rows[top + Math.floor((y + 0.5) * artworkHeight / scaledHeight)];
+    for (let x = 0; x < scaledWidth; x++) {
+      const key = sourceRow[left + Math.floor((x + 0.5) * artworkWidth / scaledWidth)];
+      if (key !== ".") cells[(y + offsetY) * defaultGridSize + x + offsetX] = palette[key.charCodeAt(0) - 65];
+    }
+  }
+  return { width: defaultGridSize, height: defaultGridSize, cells };
+}
+
+function showCharacterPreview(pattern, title) {
+  referenceVersion++;
+  const image = makeBoard(pattern, codesInput.checked);
+  const label = $("#character-preview-title");
+  selectedCharacter = { image, title };
+  label.textContent = title;
+  $("#character-preview-size").textContent = pattern.width + " × " + pattern.height + " 格";
+  image.setAttribute("role", "img");
+  image.setAttribute("aria-label", title + "格子圖紙");
+  $("#character-preview-image").replaceChildren(image);
+  characterPreview.showModal();
+  label.focus({ preventScroll: true });
+}
+
+$("#close-character-preview").addEventListener("click", () => characterPreview.close());
+$("#begin-character").addEventListener("click", () => {
+  if (!selectedCharacter) return;
+  const selection = selectedCharacter;
+  characterPreview.close();
+  openReader({ ...selection, lockOnOpen: true });
+});
+characterPreview.addEventListener("close", () => {
+  if (characterPreview.open) return;
+  selectedCharacter = null;
+  $("#character-preview-image").replaceChildren();
+});
+
+function presetCard(entry, variant) {
+  const pattern = presetPattern(entry[variant]);
+  const { width, height, cells } = pattern;
   const thumbnail = makeCanvas(width, height);
   const context = thumbnail.getContext("2d");
   cells.forEach((color, index) => {
@@ -1373,11 +1456,7 @@ function presetCard(entry, variant) {
   size.className = "character-size";
   size.textContent = width + " × " + height + " 格";
   button.append(picture, name, size);
-  button.addEventListener("click", () => {
-    referenceVersion++;
-    const image = makeBoard({ width, height, cells }, codesInput.checked);
-    openReader({ image, title: entry.name + (variant === "full" ? "全身" : "頭像"), lockOnOpen: true });
-  });
+  button.addEventListener("click", () => showCharacterPreview(pattern, entry.name + (variant === "full" ? "全身" : "頭像")));
   return button;
 }
 
