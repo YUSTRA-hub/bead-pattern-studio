@@ -116,7 +116,20 @@
   }
   .mode-title { font-size: 16px; font-weight: 800; }
   .mode-stage { height: 100%; min-height: 0; }
-  .mode-foot { padding: 8px max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); min-height: 58px; }
+  .mode-foot {
+    display: grid; grid-template-rows: 44px 30px; gap: 2px;
+    padding: 6px max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  .mode-foot-control { display: flex; align-items: center; gap: 8px; }
+  .mode-settings { display: flex; gap: 5px; align-items: center; }
+  .mode-settings .button[aria-pressed="true"] { background: var(--soft-green); border-color: #c8d2c4; color: var(--green); }
+  .mode-detail { color: var(--muted); font-size: 12px; line-height: 1.2; }
+  .mode-detail[data-rest="true"] { color: var(--green); font-weight: 750; }
+  #mode[data-true-size="true"] .mode-stage { background-image: none; }
+  #mode.comfortable { background: #f1ece0; }
+  #mode.comfortable .mode-stage { background-color: #d8d0bd; }
+  #mode.comfortable .mode-settings .button { background-color: #f5f0e4; }
+  #mode.comfortable .mode-settings .button[aria-pressed="true"] { background: #dfe6d8; }
   .locked .mode-stage { cursor: default; }
   .lock-action { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .lock-action span { position: relative; }
@@ -173,6 +186,8 @@
   dialog.character-preview[open] { display: block; }
   .character-preview::backdrop { background: #28292064; }
   .character-preview-head { padding: 13px 16px 11px; }
+  .character-preview-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px; }
+  .character-preview-tools .text-btn { min-height: 35px; font-size: 13px; }
   .character-preview-head h2 { font-size: 19px; }
   .character-preview-image {
     display: grid; place-items: center; padding: 10px 13px; background: #eeede3;
@@ -184,6 +199,24 @@
   }
   .character-preview-actions { display: flex; justify-content: space-between; gap: 8px; padding: 10px 13px; }
   .character-preview-actions .button { min-height: 48px; }
+  .calibration-content { padding: 15px 16px 6px; }
+  .calibration-content h2 { font-size: 19px; }
+  .calibration-content p { color: var(--muted); font-size: 13px; margin-top: 7px; }
+  .calibration-dots {
+    position: relative; height: 115px; margin: 12px 0;
+    overflow: hidden; border: 1px solid #d4d5c9; border-radius: 9px; background: #e8e6db;
+  }
+  .calibration-dots span {
+    position: absolute; left: calc(19px + var(--column) * var(--peg-gap)); top: calc(94px + var(--row) * var(--peg-gap));
+    width: clamp(3px, calc(var(--peg-gap) * .72), 13px); aspect-ratio: 1; transform: translate(-50%, -50%);
+    display: grid; place-items: center; border: 1px solid var(--green); border-radius: 50%;
+  }
+  .calibration-dots span::after { content: ""; width: 3px; height: 3px; border-radius: 50%; background: var(--green); }
+  .calibration-dots span:first-child { border: 2px solid var(--brick); }
+  .calibration-dots span:first-child::after { background: var(--brick); }
+  .calibration-input { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 9px; align-items: center; }
+  .calibration-input input { margin: 0; }
+  .calibration-input .button { min-width: 44px; }
   .more-patterns { margin-bottom: 32px; }
   .more-patterns summary { color: var(--green); cursor: pointer; font-weight: 750; padding-block: 7px; }
   .more-patterns[open] .library-categories { margin-top: 7px; }
@@ -222,6 +255,12 @@
     .preview-foot { padding: 7px 10px; }
     .swatches { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
     .mode-options .button { padding-inline: 9px; }
+    .mode-foot-control { gap: 6px; }
+    .mode-foot-control .toolset { gap: 4px; }
+    .mode-foot-control .tool { min-width: 33px; padding-inline: 6px; }
+    .mode-foot-control .tool[data-act="fit"] { min-width: 57px; }
+    .mode-foot-control .button { font-size: 12px; }
+    .mode-settings .button { padding-inline: 7px; }
     .library-categories { grid-template-columns: minmax(0, 1fr); }
     .library-head { align-items: flex-start; flex-direction: column; }
     .character-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
@@ -357,7 +396,10 @@
 <dialog class="character-preview" id="character-preview" aria-labelledby="character-preview-title">
   <div class="character-preview-head">
     <h2 id="character-preview-title" tabindex="-1"></h2>
-    <p class="subtle" id="character-preview-size"></p>
+    <div class="character-preview-tools">
+      <p class="subtle" id="character-preview-size"></p>
+      <button type="button" class="text-btn" id="preview-calibrate">校準豆板大小</button>
+    </div>
   </div>
   <div class="character-preview-image" id="character-preview-image"></div>
   <div class="character-preview-actions">
@@ -378,13 +420,35 @@
   </div>
   <div class="stage mode-stage" id="mode-stage"><canvas role="img" aria-label="拼豆對照圖"></canvas></div>
   <div class="mode-foot">
-    <div class="toolset" id="mode-tools" aria-label="圖紙縮放">
-      <button class="button tool" data-act="out" aria-label="縮小">−</button>
-      <button class="button tool" data-act="fit">符合畫面</button>
-      <button class="button tool" data-act="in" aria-label="放大">＋</button>
+    <div class="mode-foot-control">
+      <div class="toolset" id="mode-tools" aria-label="圖紙縮放">
+        <button class="button tool" data-act="out" aria-label="縮小">−</button>
+        <button class="button tool" data-act="fit">符合畫面</button>
+        <button class="button tool" data-act="in" aria-label="放大">＋</button>
+      </div>
+      <div class="mode-settings" id="mode-settings">
+        <button class="button" id="mode-calibrate">豆板對齊</button>
+        <button class="button" id="comfort" aria-pressed="true">柔和底色</button>
+      </div>
+      <p class="lock-message" id="lock-help" role="status" hidden></p>
     </div>
-    <p class="scroll-note" id="mode-help">拖曳移動，雙指縮放</p>
-    <p class="lock-message" id="lock-help" role="status" hidden></p>
+    <p class="mode-detail" id="mode-help" role="status"></p>
+  </div>
+</dialog>
+<dialog class="character-preview" id="calibration" aria-labelledby="calibration-title">
+  <div class="calibration-content">
+    <h2 id="calibration-title" tabindex="-1">校準豆板大小</h2>
+    <p>用豆板最下面一排對準圓點。先對準紅圈，再調整到這排柱子都對上圓點。</p>
+    <div class="calibration-dots" id="calibration-dots" aria-hidden="true"></div>
+    <div class="calibration-input">
+      <button type="button" class="button" id="peg-smaller" aria-label="縮小圓點間距">−</button>
+      <input id="peg-gap" type="range" min="5" max="42" step="0.05" value="12" aria-label="圓點間距">
+      <button type="button" class="button" id="peg-larger" aria-label="放大圓點間距">＋</button>
+    </div>
+  </div>
+  <div class="character-preview-actions">
+    <button type="button" class="button" id="cancel-calibration">取消</button>
+    <button type="button" class="button primary" id="save-calibration">使用這個大小</button>
   </div>
 </dialog>
 <script type="application/json" id="preset-data">
@@ -832,7 +896,13 @@ const sample = makeSample();
 let source = sample;
 let pattern;
 let board;
+const boardInfo = new WeakMap();
 let referenceImage = null;
+let readerImage;
+let trueBoardSize = false;
+let gridFits = true;
+let restTimer;
+let restClearTimer;
 let locked = false;
 let screenLock = null;
 let wakeRequestId = 0;
@@ -926,17 +996,19 @@ function textOn(color) {
   return 0.299 * r + 0.587 * g + 0.114 * b >= 155 ? "#241e1d" : "#fffefa";
 }
 
-function makeBoard({ width, height, cells }, showCodes) {
+function makeBoard(pattern, showCodes, soft = false) {
+  const { width, height, cells } = pattern;
   const unit = 24;
   const gutter = 23;
   const edge = gutter * 2;
   const canvas = makeCanvas(width * unit + edge, height * unit + edge);
+  boardInfo.set(canvas, { pattern, showCodes, unit });
   const context = canvas.getContext("2d");
   const right = gutter + width * unit;
   const bottom = gutter + height * unit;
-  context.fillStyle = "#fffdf7";
+  context.fillStyle = soft ? "#e0d8c7" : "#fffdf7";
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "#f7f5eb";
+  context.fillStyle = soft ? "#d8cfbd" : "#f7f5eb";
   context.fillRect(gutter, gutter, width * unit, height * unit);
   for (let index = 0; index < cells.length; index++) {
     const x = gutter + (index % width) * unit;
@@ -953,7 +1025,7 @@ function makeBoard({ width, height, cells }, showCodes) {
         context.fillText(color.code, x + unit / 2, y + unit / 2);
       }
     } else {
-      context.fillStyle = "#d5d0c1";
+      context.fillStyle = soft ? "#b5ab96" : "#d5d0c1";
       context.beginPath();
       context.arc(x + unit / 2, y + unit / 2, 1.35, 0, Math.PI * 2);
       context.fill();
@@ -1002,10 +1074,13 @@ function paletteItem(color) {
   return row;
 }
 
-function createViewport(stage, controls, getImage, preventsMotion = () => false) {
+function createViewport(stage, controls, getImage, options = {}) {
+  const { preventsMotion = () => false, physicalScale = () => 0, onDraw, beforeFit, nudgeScale, zoomStep = 1.25 } = options;
   const canvas = stage.querySelector("canvas");
   const context = canvas.getContext("2d");
   const pointers = new Map();
+  const zoomOut = controls.querySelector('[data-act="out"]');
+  const zoomIn = controls.querySelector('[data-act="in"]');
   let zoom = 1;
   let x = 0;
   let y = 0;
@@ -1025,19 +1100,24 @@ function createViewport(stage, controls, getImage, preventsMotion = () => false)
     }
     const pad = Math.max(0, Math.min(56, Math.min(width, height) * .11));
     const fit = Math.min((width - pad) / image.width, (height - pad) / image.height);
-    const w = image.width * fit * zoom;
-    const h = image.height * fit * zoom;
+    const fixedScale = physicalScale(image);
+    const scale = fixedScale || fit * zoom;
+    const w = image.width * scale;
+    const h = image.height * scale;
     x = clamp(x, -(width + w) / 2 + 36, (width + w) / 2 - 36);
     y = clamp(y, -(height + h) / 2 + 36, (height + h) / 2 - 36);
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     context.clearRect(0, 0, width, height);
     context.shadowColor = "#3a30252e";
-    context.shadowBlur = 15;
-    context.shadowOffsetY = 4;
+    context.shadowBlur = fixedScale ? 0 : 15;
+    context.shadowOffsetY = fixedScale ? 0 : 4;
     context.imageSmoothingEnabled = true;
     context.drawImage(image, (width - w) / 2 + x, (height - h) / 2 + y, w, h);
-    controls.querySelector('[data-act="out"]').disabled = zoom <= zoomMin;
-    controls.querySelector('[data-act="in"]').disabled = zoom >= zoomMax;
+    zoomOut.disabled = !fixedScale && zoom <= zoomMin;
+    zoomIn.disabled = !fixedScale && zoom >= zoomMax;
+    zoomOut.setAttribute("aria-label", fixedScale ? "縮小格距" : "縮小");
+    zoomIn.setAttribute("aria-label", fixedScale ? "放大格距" : "放大");
+    onDraw?.({ image, scale, fixedScale, width, height });
   }
 
   function fit() {
@@ -1080,7 +1160,7 @@ function createViewport(stage, controls, getImage, preventsMotion = () => false)
     const before = gesture();
     pointers.set(event.pointerId, point(event));
     const after = gesture();
-    const ratio = before.distance > 1 ? after.distance / before.distance : 1;
+    const ratio = !physicalScale(getImage()) && before.distance > 1 ? after.distance / before.distance : 1;
     scaleAt(zoom * ratio, before.center, after.center);
   });
   for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
@@ -1094,26 +1174,150 @@ function createViewport(stage, controls, getImage, preventsMotion = () => false)
     }
     if (!event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
+    if (physicalScale(getImage())) return;
     const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
     scaleAt(zoom * Math.exp(-delta * .008), point(event));
   }, { passive: false });
   controls.addEventListener("click", (event) => {
     const action = event.target.closest("[data-act]")?.dataset.act;
     if (preventsMotion() || !action) return;
-    if (action === "fit") fit();
-    else scaleAt(zoom * (action === "in" ? 1.25 : .8), { x: 0, y: 0 });
+    if (action === "fit") {
+      beforeFit?.();
+      fit();
+    }
+    else {
+      const direction = action === "in" ? 1 : -1;
+      if (physicalScale(getImage())) nudgeScale?.(direction);
+      else scaleAt(zoom * zoomStep ** direction, { x: 0, y: 0 });
+    }
   });
   new ResizeObserver(draw).observe(stage);
   return { draw, fit, clearPointers: () => pointers.clear() };
 }
 
 const preview = createViewport($("#preview-stage"), $(".preview-foot"), () => board);
-const modeView = createViewport($("#mode-stage"), $("#mode-tools"), () => referenceImage || board, () => locked);
+
+function readPreference(key) {
+  try { return localStorage.getItem("bead-studio." + key); } catch { return null; }
+}
+function savePreference(key, value) {
+  try { localStorage.setItem("bead-studio." + key, value); } catch {}
+}
+const displayScale = () => (window.devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
+let pegSize = Number(readPreference("peg-size"));
+if (!Number.isFinite(pegSize) || pegSize < 0) pegSize = 0;
+let softBackground = readPreference("soft-background") !== "off";
+const modeHelp = $("#mode-help");
+const modeView = createViewport($("#mode-stage"), $("#mode-tools"), () => readerImage, {
+  preventsMotion: () => locked,
+  physicalScale: (image) => trueBoardSize && boardInfo.has(image) ? pegSize / displayScale() / boardInfo.get(image).unit : 0,
+  beforeFit: () => { trueBoardSize = false; },
+  nudgeScale: (direction) => {
+    const gap = boundedPegGap(pegSize / displayScale() + direction * Number(pegGap.step));
+    storePegGap(gap);
+    modeView.draw();
+  },
+  zoomStep: 1.05,
+  onDraw: ({ image, scale, fixedScale, width, height }) => {
+    const details = boardInfo.get(image);
+    const physical = Boolean(fixedScale);
+    gridFits = !physical || (details.pattern.width * details.unit * scale <= width && details.pattern.height * details.unit * scale <= height);
+    dialog.dataset.trueSize = String(physical);
+    updateModeHelp();
+  },
+});
+window.visualViewport?.addEventListener("resize", modeView.draw);
+
+function updateModeHelp() {
+  let message;
+  if (modeHelp.dataset.rest === "true") message = "休息一下，看約 6 公尺遠的地方 20 秒。";
+  else if (trueBoardSize && !gridFits) message = locked ? "螢幕放不下整張，換平板或解鎖後分段對位。" : "螢幕放不下整張，可拖曳分段對位，或用 ＋／－ 微調格距。";
+  else if (trueBoardSize) message = locked ? "已固定豆板比例。" : "拖曳可調位置，＋／－ 可微調格距。";
+  else message = locked ? "拖曳和縮放已停用。" : "拖曳移動，雙指縮放。";
+  if (modeHelp.textContent !== message) modeHelp.textContent = message;
+}
+
+const calibration = $("#calibration");
+const calibrationDots = $("#calibration-dots");
+const pegGap = $("#peg-gap");
+const pegMarkers = [...Array.from({ length: defaultGridSize }, (_, column) => [column, 0]), [0, -1], [0, -2]];
+for (const [column, row] of pegMarkers) {
+  const dot = document.createElement("span");
+  dot.style.setProperty("--column", column);
+  dot.style.setProperty("--row", row);
+  calibrationDots.append(dot);
+}
+
+function refreshPegMarkers() {
+  const gap = Number(pegGap.value);
+  const radius = 7;
+  const left = 19;
+  const maxColumn = Math.floor((calibrationDots.clientWidth - left - radius) / gap);
+  calibrationDots.style.setProperty("--peg-gap", gap + "px");
+  [...calibrationDots.children].forEach((dot, index) => {
+    dot.hidden = pegMarkers[index][0] > maxColumn;
+  });
+}
+
+function openCalibration() {
+  if (locked) return;
+  pegGap.value = pegSize ? pegSize / displayScale() : pegGap.defaultValue;
+  calibration.showModal();
+  refreshPegMarkers();
+  $("#calibration-title").focus({ preventScroll: true });
+}
+
+function boundedPegGap(value) {
+  return clamp(Math.round(value * 100) / 100, Number(pegGap.min), Number(pegGap.max));
+}
+
+function storePegGap(gap) {
+  pegSize = gap * displayScale();
+  savePreference("peg-size", pegSize);
+}
+
+function nudgePegGap(direction) {
+  pegGap.value = boundedPegGap(Number(pegGap.value) + direction * Number(pegGap.step));
+  refreshPegMarkers();
+}
+
+$("#preview-calibrate").addEventListener("click", openCalibration);
+$("#mode-calibrate").addEventListener("click", openCalibration);
+$("#peg-smaller").addEventListener("click", () => nudgePegGap(-1));
+$("#peg-larger").addEventListener("click", () => nudgePegGap(1));
+pegGap.addEventListener("input", refreshPegMarkers);
+new ResizeObserver(refreshPegMarkers).observe(calibrationDots);
+$("#cancel-calibration").addEventListener("click", () => calibration.close());
+$("#save-calibration").addEventListener("click", () => {
+  storePegGap(Number(pegGap.value));
+  calibration.close();
+  if (dialog.open && boardInfo.has(readerImage)) {
+    trueBoardSize = true;
+    modeView.fit();
+  }
+});
+
+$("#comfort").addEventListener("click", () => {
+  if (locked) return;
+  softBackground = !softBackground;
+  savePreference("soft-background", softBackground ? "on" : "off");
+  refreshReaderImage();
+});
+
+function refreshReaderImage() {
+  const image = referenceImage || board;
+  const details = boardInfo.get(image);
+  readerImage = softBackground && details ? makeBoard(details.pattern, details.showCodes, true) : image;
+  dialog.classList.toggle("comfortable", softBackground);
+  $("#comfort").setAttribute("aria-pressed", String(softBackground));
+  $("#mode-calibrate").hidden = !details;
+  modeView.draw();
+}
 
 function refreshBoard() {
   board = makeBoard(pattern, codesInput.checked);
   preview.draw();
-  modeView.draw();
+  if (dialog.open) refreshReaderImage();
 }
 
 function updatePattern() {
@@ -1256,9 +1460,33 @@ function stopKeepingScreenAwake() {
   if (sentinel && !sentinel.released) sentinel.release().catch(() => {});
 }
 
+function clearRestReminder() {
+  clearInterval(restTimer);
+  clearTimeout(restClearTimer);
+  modeHelp.dataset.rest = "false";
+  updateModeHelp();
+}
+
+function startRestReminder() {
+  clearRestReminder();
+  restTimer = setInterval(() => {
+    modeHelp.dataset.rest = "true";
+    updateModeHelp();
+    restClearTimer = setTimeout(() => {
+      modeHelp.dataset.rest = "false";
+      updateModeHelp();
+    }, 20000);
+  }, 20 * 60 * 1000);
+}
+
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") keepScreenAwake();
-  else stopKeepingScreenAwake();
+  if (locked && document.visibilityState === "visible") {
+    keepScreenAwake();
+    startRestReminder();
+  } else {
+    stopKeepingScreenAwake();
+    clearRestReminder();
+  }
 });
 
 function setLocked(value) {
@@ -1269,12 +1497,17 @@ function setLocked(value) {
   $("#lock-status").hidden = !locked;
   $("#close-mode").hidden = locked;
   $("#mode-tools").hidden = locked;
-  $("#mode-help").hidden = locked;
+  $("#mode-settings").hidden = locked;
   $("#lock-help").hidden = !locked;
   lockButton.firstElementChild.textContent = locked ? "長按解鎖" : "鎖定畫面";
   lockButton.setAttribute("aria-pressed", String(locked));
-  if (locked) keepScreenAwake();
-  else stopKeepingScreenAwake();
+  if (locked) {
+    keepScreenAwake();
+    startRestReminder();
+  } else {
+    stopKeepingScreenAwake();
+    clearRestReminder();
+  }
 }
 function stopHold() {
   clearTimeout(holdTimer);
@@ -1282,11 +1515,13 @@ function stopHold() {
 }
 function openReader({ image = null, title = "拼豆模式", lockOnOpen = false } = {}) {
   referenceImage = image;
+  trueBoardSize = pegSize > 0 && boardInfo.has(referenceImage || board);
   $("#mode-title").textContent = title;
   $("#lock-status").textContent = lockOnOpen ? title + " · 已鎖定" : "畫面已鎖定";
   dialog.setAttribute("aria-label", title);
   setLocked(false);
   dialog.showModal();
+  refreshReaderImage();
   modeView.fit();
   if (lockOnOpen) {
     setLocked(true);
@@ -1324,7 +1559,9 @@ dialog.addEventListener("cancel", (event) => {
 dialog.addEventListener("close", () => {
   stopHold();
   stopKeepingScreenAwake();
+  clearRestReminder();
   referenceImage = null;
+  readerImage = null;
 });
 dialog.addEventListener("contextmenu", (event) => { if (locked) event.preventDefault(); });
 for (const gesture of ["gesturestart", "gesturechange", "gestureend"]) {
