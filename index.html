@@ -112,7 +112,7 @@
   .mode-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
-    min-height: 64px;
+    min-height: 68px;
   }
   .mode-title { font-size: 16px; font-weight: 800; }
   .mode-stage { height: 100%; min-height: 0; }
@@ -127,9 +127,47 @@
   .lock-message { color: var(--green); font-size: 13px; font-weight: 650; }
   .lock-message[data-status="unavailable"] { color: var(--muted); }
   .mode-options { display: flex; gap: 7px; align-items: center; }
-  .library { padding-bottom: 32px; }
+  .mode-options .button { min-height: 48px; }
+  .mode-foot .tool { min-height: 42px; }
+  .library { padding-bottom: 34px; }
   .library-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
-  .library-head p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .own-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gallery-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 22px; }
+  .category-links, .pattern-views { display: flex; flex-wrap: wrap; gap: 6px; }
+  .category-links a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 7px 13px;
+    border: 1px solid var(--line); border-radius: 9px; color: var(--green); background: var(--white);
+    font-size: 14px; font-weight: 750; text-decoration: none;
+  }
+  .category-links a:hover { background: var(--soft-green); }
+  .pattern-views { padding: 3px; border-radius: 10px; border: 1px solid var(--line); background: #efede5; }
+  .pattern-views button { min-width: 64px; min-height: 38px; border: 0; border-radius: 7px; padding: 4px 11px; background: transparent; color: var(--ink); font-weight: 750; }
+  .pattern-views button[aria-pressed="true"] { background: var(--green); color: #fff; }
+  .character-group + .character-group { margin-top: 23px; }
+  .character-group h2 { margin-bottom: 9px; }
+  .character-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .character-card {
+    min-width: 0; width: 100%; display: grid; justify-items: center; gap: 3px;
+    padding: 8px 7px 10px; color: var(--ink); background: var(--white);
+    border: 1px solid var(--line); border-radius: 13px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .character-card:hover { border-color: #a4a999; }
+  .character-card:active { background: var(--soft-green); }
+  .character-picture {
+    width: 100%; aspect-ratio: 1 / 1; min-width: 0; margin-bottom: 3px; display: grid; place-items: center;
+    background-color: var(--tile-color, #eeeaf7);
+    background-image: radial-gradient(#56547324 .65px, transparent .65px);
+    background-size: 9px 9px; border-radius: 8px;
+  }
+  .character-group:nth-child(2) { --tile-color: #f8e9e6; }
+  .character-group:nth-child(3) { --tile-color: #e7edf4; }
+  .character-picture canvas { display: block; width: 84%; height: 84%; image-rendering: pixelated; }
+  .character-name { font-size: clamp(13px, 2.4vw, 15px); font-weight: 800; white-space: nowrap; }
+  .character-size { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .more-patterns { margin-bottom: 32px; }
+  .more-patterns summary { color: var(--green); cursor: pointer; font-weight: 750; padding-block: 7px; }
+  .more-patterns[open] .library-categories { margin-top: 7px; }
   .library-categories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .library-category { min-width: 0; padding: 14px 16px; }
   .library-category h3 { margin: 0 0 5px; font-size: 15px; }
@@ -167,6 +205,10 @@
     .mode-options .button { padding-inline: 9px; }
     .library-categories { grid-template-columns: minmax(0, 1fr); }
     .library-head { align-items: flex-start; flex-direction: column; }
+    .character-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .character-card { padding: 5px 5px 8px; }
+    .character-group + .character-group { margin-top: 18px; }
+    .gallery-controls { margin-bottom: 17px; }
   }
   @media (max-width: 360px) {
     .toolset { gap: 3px; }
@@ -174,6 +216,8 @@
     .tool[data-act="fit"] { min-width: 58px; }
     .mode-title { font-size: 14px; }
     .scroll-note { display: none; }
+    .category-links a { padding-inline: 9px; font-size: 13px; }
+    .character-name { font-size: 12px; }
   }
 </style>
 </head>
@@ -182,16 +226,40 @@
   <div class="wrap header-inner">
     <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>拼豆圖紙</div>
     <div class="header-actions">
-      <a class="library-link" href="#library-title">找圖</a>
-      <button class="button" id="download"><span class="icon" aria-hidden="true">↓</span>下載 PNG</button>
+      <a class="library-link" href="#library-title">找角色</a>
+      <a class="button" href="#own-title">自己的圖片</a>
     </div>
   </div>
 </header>
 <main class="wrap">
   <div class="intro">
-    <h1>把圖片變成拼豆圖</h1>
-    <p>選一張圖片，調整格數與顏色，再鎖定畫面對照著拼。</p>
+    <h1 id="library-title">選一張圖，開始拼豆</h1>
+    <p>點一下喜歡的角色，就會打開圖紙。</p>
   </div>
+  <section class="library" aria-labelledby="library-title">
+    <div class="gallery-controls">
+      <nav class="category-links" aria-label="角色分類">
+        <a href="#characters-0">彩虹小馬</a>
+        <a href="#characters-1">迪士尼公主</a>
+        <a href="#characters-2">漫威英雄</a>
+      </nav>
+      <div class="pattern-views" aria-label="圖案種類" role="group">
+        <button type="button" data-variant="full" aria-pressed="true">全身</button>
+        <button type="button" data-variant="head" aria-pressed="false">頭像</button>
+      </div>
+    </div>
+    <div id="built-in-patterns"></div>
+  </section>
+  <section class="own-picture" aria-labelledby="own-title">
+    <div class="library-head">
+      <h2 id="own-title">自己的圖片</h2>
+      <div class="own-actions">
+        <input id="pattern-file" type="file" accept="image/*" hidden>
+        <button class="button" id="open-pattern">開啟現成圖紙</button>
+        <button class="button" id="download"><span class="icon" aria-hidden="true">↓</span>下載 PNG</button>
+      </div>
+    </div>
+    <p class="error" id="pattern-error" role="alert" hidden></p>
   <div class="studio">
     <section class="panel settings" aria-labelledby="settings-title">
       <h2 id="settings-title">製作圖紙</h2>
@@ -235,21 +303,14 @@
       <ul class="swatches" id="palette"></ul>
     </section>
   </div>
-  <section class="library" aria-labelledby="library-title">
-    <div class="library-head">
-      <div>
-        <h2 id="library-title">Q 版拼豆素材</h2>
-        <p>收藏喜歡的圖紙或截圖，再用原圖開啟，保留原有的格線與配色。</p>
-      </div>
-      <input id="pattern-file" type="file" accept="image/*" hidden>
-      <button class="button" id="open-pattern">開啟現成圖紙</button>
-    </div>
-    <p class="error" id="pattern-error" role="alert" hidden></p>
+  </section>
+  <details class="more-patterns">
+    <summary>更多外部圖紙</summary>
     <div class="library-categories">
       <article class="panel library-category">
         <h3>彩虹小馬</h3>
         <ul>
-          <li><a href="https://kandipad.com/collection/mlp-perler-ezpnfxse" target="_blank" rel="noopener noreferrer">彩虹黛西、碧琪、紫悅等 15 款</a></li>
+          <li><a href="https://kandipad.com/collection/mlp-perler-ezpnfxse" target="_blank" rel="noopener noreferrer">彩虹黛西、碧琪、紫悅等圖紙</a></li>
           <li><a href="https://pixiecraft.art/blogs/pxiebeads-patterns/my-little-pony-pattern-projects" target="_blank" rel="noopener noreferrer">柔柔、蘋果嘉兒、月亮公主等</a></li>
           <li><a href="https://kandipad.com/pattern/fluttershy-mlpfim-perler-4280951" target="_blank" rel="noopener noreferrer">單張圖紙 · 柔柔</a></li>
           <li><a href="https://kandipad.com/pattern/rainbow-dash-perler-7181411" target="_blank" rel="noopener noreferrer">單張圖紙 · 彩虹黛西</a></li>
@@ -272,7 +333,7 @@
         </ul>
       </article>
     </div>
-  </section>
+  </details>
 </main>
 <dialog id="mode" aria-label="拼豆模式">
   <div class="mode-head">
@@ -296,6 +357,394 @@
     <p class="lock-message" id="lock-help" role="status" hidden></p>
   </div>
 </dialog>
+<script type="application/json" id="preset-data">
+[
+  {"title": "彩虹小馬", "items": [
+    {"name": "彩虹黛西",
+     "head": {"colors": ["#372836", "#5f7db8", "#ef645d", "#f26e5d", "#ffd16b", "#f79752", "#8cc9ee", "#c65e9c", "#fff9ed", "#6ebc7c", "#557fc2", "#f19799", "#8a70c3"], "rows": [
+       "............................", "............................", "............................", "........AAAAAAAAA...........",
+       "......AABBAAAABCBAA.........", ".....ABBAADDDDAACCBAA.......", ".....ABCADDDEEDDACCFBA......", "....ACCCADEEDDEEAFFFFA......",
+       "....CCCCADDDDDDEDAAEEEA.....", "...ACCCFFADDDDDEDAGAABA.....", "...ACFFFFADDDAAAAAGGGAA.....", "..ABCFFEEAADAGGGGGGGGAA.....",
+       "..ACCFFEEEAAGGGGGAAGGGA.....", "..ACCFEEEEAGGGGGAHIAGGA.....", "..ACCFEEEJAGGGGAIHIAAGAA....", "..ACFFEEJJAGGGGAIHAAAGGGAA..",
+       "..ABFEEEJAGGGGGAIHAAAGGAGGA.", "..ABFEEJKAGGGGGGAHHHGGGGGGA.", "..ABFEJKKAGGGGGGGAAGGGGGAAA.", "..ABEJJKKAGGGGGGGGGGLLGAGGA.",
+       "..ABJJKKMAGGGGGGGGGGGGGGGA..", "..ABJKKKMMAGGGGGGGGAAAAAA...", "..ABJKKMMMAGGGGGGGA.........", "..ABKKKMMMAGGGGGGGA.........",
+       "...AKBMMMMMAGGGGGA..........", ".....AAAAAMAAAAAAA..........", "............................", "............................"
+     ]},
+     "full": {"colors": ["#372836", "#5f7db8", "#f26e5d", "#ef645d", "#ffd16b", "#f79752", "#8cc9ee", "#6ebc7c", "#fff9ed", "#c65e9c", "#557fc2", "#f19799", "#4b8bc2", "#8a70c3", "#fbd36f", "#76ba7c", "#ee655b", "#ffe077", "#64a5d1"], "rows": [
+       "....................................", "....................................", "....................................", "..................AAAAAAAA..........",
+       "...............ABBACCCCAADDBA.......", "...............ABDCCCEECCADDFA......", "..............ADDDCEECCEEAFFFA......", "..............DDDDCCCCCCECAAEEA.....",
+       ".............ADDDFACCCCCECAGABA.....", ".............ADFFFACCCAAAAAGGAA.....", "............ABDFFEAACAGGGGGGGAA.....", "............ADDFFEEAAGGGGGAAGGA.....",
+       "............ADDFEEHAGGGGAIJIAGAA....", "............ADFFEEHAGGGGAIJAAGGGAA..", "............ABFEEEAGGGGGAIJAAGGAGGA.", "............ABFEEHAGGGGGGAJJJGGGGGA.",
+       "............ABFEHKAGGGGGGGAAGGGGAAA.", "......AAAAAAABEHHKAGGGGGGGGGGLGAGGA.", ".....AMMMMMMABHHKKAGGGGGGGGGGGGGGA..", "....AMMMMDMMABHKKNNAGGGGGGGA........",
+       "...AMMMDDIDAABKKKNNAGGGGGGGA........", "...AMMDMMOOAGAKBNNNNAGGGGGA.........", "...AMDMOOMAGGAGAAAANAAAAAAA.........", "..AMDIOMPPAGGGAAGGAGGGGGGGA.........",
+       "..AMDOMPMMAGGGQGAAGGGGGGGAA.........", "..AMDOMPMAAAAQRGGGAAAAGGGAA.........", "..ADMOPMMAAGGQRGGGAGGAGGASA.........", "...DOMPMA.AGGQAGGGAGGGAAASA.........",
+       "...AOPMMA.AGGGAAAAAGGGASSSA.........", "...AMMAA..AGGGASSSAGGGASSSA.........", "..AMAA....AGGAASSSAGGAASSSA.........", "..AA......AGGAASSSAGGAASSSA.........",
+       "..........AGGAASSSAGGAASSSSA........", "..........AGGGAAAAAGGGAAAAAA........", "..........AAAAA...AAAAA.............", "...................................."
+     ]}},
+    {"name": "紫悅",
+     "head": {"colors": ["#372836", "#393b63", "#4e4d82", "#c4a5e1", "#dc619e", "#ac76c8", "#9271bc", "#fff9ed", "#f19799"], "rows": [
+       "............................", "............................", "...................A........", "........AAAAAAAAA..A........",
+       "......AABBAAAACCCCADA.......", ".....ABCAACCCCAACCADA.......", ".....ABCACCCEFCCACADAA......", "....ABBCACCCEFCCACBDDA......",
+       "....ABCCACCCEFCCCADBBAA.....", "...ABBCCACCCEFCCCCAADAA.....", "...ABBCCACCCCCCCCCAAAAA.....", "..ABCBCCCACCCAAAAAADDAA.....",
+       "..ABCBCCCAACADDDDAADDDA.....", "..ACCBCCCCAAADDDAGHADDA.....", "..ACCBCCCCADDDDAHGHAADAA....", "..ACCBCCCCADDDDAHGAAADDDAA..",
+       "..ACCBCCCADDDDDAHGAAADDADDA.", "..ACCBCCCADDDDDDAGGGDDDDDDA.", "..ACBCCCCADDDDDDDAADDDDDAAA.", "..ACBCCCCADDDDDDDDDDIIDADDA.",
+       "..ACBCCCCADDDDDDDDDDDDDDDA..", "..ACCBBCCCADDDDDDDDAAAAAA...", "..ACCCCBCCADDDDDDDA.........", "..ABCCCCCCADDDDDDDA.........",
+       "...AACCCCCCADDDDDA..........", ".....AAAAAAAAAAAAA..........", "............................", "............................"
+     ]},
+     "full": {"colors": ["#372836", "#393b63", "#4e4d82", "#c4a5e1", "#dc619e", "#ac76c8", "#fff9ed", "#9271bc", "#f19799", "#9f76bf", "#a84d9b"], "rows": [
+       "....................................", "....................................", "............................A.......", "..................AAAAAAAA..A.......",
+       "...............ABCACCCCAACCAD.......", "...............ABCCCCEFCCACADA......", "..............ABBCCCCEFCCACBDA......", "..............ABCCCCCEFCCCADBAA.....",
+       ".............ABBCCCCCEFCCCCAAAA.....", ".............ABBCCCCCCCCCCCAAAA.....", "............ABCBCCACCCAAAAAADAA.....", "............ABCBCCAACADDDDAADDA.....",
+       "............ACCBCCCADDDDAGHGADAA....", "............ACCBCCCADDDDAGHAADDDAA..", "............ACCBCCADDDDDAGHAADDADDA.", "............ACCBCCADDDDDDAHHHDDDDDA.",
+       "............ACBCCCADDDDDDDAADDDDAAA.", "......AAAAAAACBCCCADDDDDDDDDDIDADDA.", ".....ACCCCCCACBCCCADDDDDDDDDDDDDDA..", "....ACCCCCCCACCCCBCADDDDDDDA........",
+       "...ACCCJJJJAABCCCCCADDDDDDDA........", "...ACCJCCCCADAACCCCCADDDDDA.........", "...ACJCCCCADDDDAAAAAAAAAAAA.........", "..ACCJCCCCADDDKDDDDDDDDDDDA.........",
+       "..ACJCCCCCADDKKDDDDDDDDDDAA.........", "..ACJCCCCAAAAAKKDDAAAADDDAA.........", "..ACCCCCCAADDAKDDDADDADDAJA.........", "...ACCCCA.ADDDADDDADDDAAAJA.........",
+       "...ACCCCA.ADDDAAAAADDDAJJJA.........", "...ACCAA..ADDDAJJJADDDAJJJA.........", "..ACAA....ADDAAJJJADDAAJJJA.........", "..AA......ADDAAJJJADDAAJJJA.........",
+       "..........ADDAAJJJADDAAJJJJA........", "..........ADDDAAAAADDDAAAAAA........", "..........AAAAA...AAAAA.............", "...................................."
+     ]}},
+    {"name": "碧琪",
+     "head": {"colors": ["#372836", "#a84a80", "#e763a0", "#ffa1c7", "#f8a5c6", "#5ca9c8", "#fff9ed", "#f19799"], "rows": [
+       "............................", "............................", "............................", "........ABBBBAAAA...........",
+       "......AABCAAAACBBBB.........", ".....ABBAACCCCAACCCBA.......", ".....ABBACCCCCCCACCCBA......", "....ABBBACCCCCCCACCCBA......",
+       "....BCDDACCCCCCCCAACBBA.....", "...BCCDCACCCCCCCCCAAABA.....", "...BCDCCACCCCCCCCCAEEAA.....", "..ABCCCCCACCCAAAAAAEEAA.....",
+       "..ABCCCCCAACAEEEEAAEEEA.....", "..ACBCCCCBAAAEEEAFGAEEA.....", "..ACCBBBBCAEEEEAGFGAAEAA....", "..ACCCCCCCAEEEEAGFAAAEEEAA..",
+       "..ACCCBBBAEEEEEAGFAAAEEAEEA.", "..ACBBCCCAEEEEEEAFFFEEEEEEA.", "..ABCCCCCAEEEEEEEAAEEEEEAAA.", "..ABCCCCCAEEEEEEEEEEHHEAEEA.",
+       "..ABCCCCCAEEEEEEEEEEEEEEEA..", "..ABCCCCCCAEEEEEEEEAAAAAA...", "..ACBBCCCBAEEEEEEEA.........", "..ABCCBBBCAEEEEEEEA.........",
+       "...AACCCCCCAEEEEEA..........", ".....AAAAAAAAAAAAA..........", "............................", "............................"
+     ]},
+     "full": {"colors": ["#a84a80", "#372836", "#e763a0", "#ffa1c7", "#f8a5c6", "#fff9ed", "#5ca9c8", "#f19799", "#d77aab", "#688fc1", "#f8dc72"], "rows": [
+       "....................................", "....................................", "....................................", "..................AAAABBBB..........",
+       "...............BAABCCCCBBCCCA.......", "...............BAACCCCCCCBCCCB......", "..............BAAACCCCCCCBCCCB......", "..............ACDDCCCCCCCCBBCAB.....",
+       ".............ACCDCCCCCCCCCCBBAB.....", ".............ACDCCCCCCCCCCCBEBB.....", "............BACCCCBCCCBBBBBBEBB.....", "............BACCCCBBCBEEEEBBEEB.....",
+       "............BCCAAACBEEEEBFGFBEBB....", "............BCCCCCCBEEEEBFGBBEEEBB..", "............BCCCAABEEEEEBFGBBEEBEEB.", "............BCAACCBEEEEEEBGGGEEEEEB.",
+       "............BACCCCBEEEEEEEBBEEEEBBB.", "......BBBBBBBACCCCBEEEEEEEEEEHEBEEB.", ".....BCCCCCCBACCCCBEEEEEEEEEEEEEEB..", "....BCCCCCCCBCAACCABEEEEEEEB........",
+       "...BCCCIIIIBBACCAACBEEEEEEEB........", "...BCCICCCCBEBBCCCCCBEEEEEB.........", "...BCICCCCBEEEEBBBBBBBBBBBB.........", "..BCCICCCCBEJJEJEEEEEEEEEEB.........",
+       "..BCICCCCCBEJJEJEEEEEEEEEBB.........", "..BCICCCCBBBBBKKEEBBBBEEEBB.........", "..BCCCCCCBBEEBKKEEBEEBEEBIB.........", "...BCCCCB.BEEEBEEEBEEEBBBIB.........",
+       "...BCCCCB.BEEEBBBBBEEEBIIIB.........", "...BCCBB..BEEEBIIIBEEEBIIIB.........", "..BCBB....BEEBBIIIBEEBBIIIB.........", "..BB......BEEBBIIIBEEBBIIIB.........",
+       "..........BEEBBIIIBEEBBIIIIB........", "..........BEEEBBBBBEEEBBBBBB........", "..........BBBBB...BBBBB.............", "...................................."
+     ]}},
+    {"name": "柔柔",
+     "head": {"colors": ["#372836", "#c76e97", "#f29dbb", "#fbe2a1", "#ffb1d0", "#61a6a1", "#fff9ed", "#f19799"], "rows": [
+       "............................", "............................", "............................", "........AAAAAAAAA...........",
+       "......AABBAAAACCCCA.........", ".....ABCAACCCCAACCCAA.......", ".....ABCACCCCCCCACCCBA......", "....ABBCACCCCCCCACCCCA......",
+       "....ABCCACCCCCCCCAACCBA.....", "...ABBCCCCCCCCCCCCAAABA.....", "...ABBCCCCCCCCCCCCADDAA.....", "..ABCBCCECCCCAAAAAADDAA.....",
+       "..ABCBCCECCCADDDDAADDDA.....", "..ACCBCCECCCADDDAFGADDA.....", "..ACCBCCECCCDDDAGFGAADAA....", "..ACCBCECCCCDDDAGFAAADDDAA..",
+       "..ACCBCECCCDDDDAGFAAADDADDA.", "..ACCBCCCCCDDDDDAFFFDDDDDDA.", "..ACBCCCCCCDDDDDDAADDDDDAAA.", "..ACBCCCCCDDDDDDDDDDHHDADDA.",
+       "..ACBCCCCADDDDDDDDDDDDDDDA..", "..ACCBCCCCADDDDDDDDAAAAAA...", "..ACCCCBCCADDDDDDDA.........", "..ABCCCCCCADDDDDDDA.........",
+       "...AACCCCCCADDDDDA..........", ".....AAAAAAAAAAAAA..........", "............................", "............................"
+     ]},
+     "full": {"colors": ["#372836", "#c76e97", "#f29dbb", "#fbe2a1", "#fff9ed", "#61a6a1", "#ffb1d0", "#f19799", "#e4b978", "#c470ad"], "rows": [
+       "....................................", "....................................", "....................................", "..................AAAAAAAA..........",
+       "...............ABCACCCCAACCCA.......", "...............ABCCCCCCCCACCCA......", "..............ABBCCCCCCCCACCCA......", "..............ABCCCCCCCCCCAACBA.....",
+       ".............ABBCCCCCCCCCCCAABA.....", ".............ABBCCCCCCCCCCCADAA.....", "............ABCBCCCCCCAAAAAADAA.....", "............ABCBCCCCCADDDDAADDA.....",
+       "............ACCBCCCCCDDDAEFEADAA....", "............ACCBCGCCCDDDAEFAADDDAA..", "............ACCBCGCCDDDDAEFAADDADDA.", "............ACCBCCCCDDDDDAFFFDDDDDA.",
+       "............ACBCCCCCDDDDDDAADDDDAAA.", "......AAAAAAACBCCCCDDDDDDDDDDHDADDA.", ".....ACCCCCCACBCCCADDDDDDDDDDDDDDA..", "....ACCCCCCCACCCCBCADDDDDDDA........",
+       "...ACCCIIIIAABCCCCCADDDDDDDA........", "...ACCICCCCADAACCCCCADDDDDA.........", "...ACICCCCADDADAAAAAAAAAAAA.........", "..ACCICCCCADDDAADDADDDDDDDA.........",
+       "..ACICCCCCADDDDDAADDDDDDDAA.........", "..ACICCCCAAAAJJJDDAAAADDDAA.........", "..ACCCCCCAADDJJDDDADDADDAIA.........", "...ACCCCA.ADDDADDDADDDAAAIA.........",
+       "...ACCCCA.ADDDAAAAADDDAIIIA.........", "...ACCAA..ADDDAIIIADDDAIIIA.........", "..ACAA....ADDAAIIIADDAAIIIA.........", "..AA......ADDAAIIIADDAAIIIA.........",
+       "..........ADDAAIIIADDAAIIIIA........", "..........ADDDAAAAADDDAAAAAA........", "..........AAAAA...AAAAA.............", "...................................."
+     ]}},
+    {"name": "珍奇",
+     "head": {"colors": ["#372836", "#514077", "#7455a9", "#f8f1eb", "#9e78d2", "#67a8cb", "#fff9ed", "#f19799"], "rows": [
+       "............................", "............................", "...................A........", "........AAAAAAAAA..A........",
+       "......AABBAAAACCCCADA.......", ".....ABCAACCCCAACCADA.......", ".....ABEACCCCCCCACADAA......", "....ABECACCCCCCCACBDDA......",
+       "....ABCCACCCCCCCCADBBAA.....", "...ABCCCACCCCCCCCCAADAA.....", "...ABCCCACCCCCCCCCAAAAA.....", "..ABCCCCCACCCAAAAAADDAA.....",
+       "..ABCCCCCAACADDDDAADDDA.....", "..ACCCCCCCAAADDDAFGADDA.....", "..ACCCCCCCADDDDAGFGAADAA....", "..ACCAAAAAADDDDAGFAAADDDAA..",
+       "..ACACCCCADDDDDAGFAAADDADDA.", "..AACCCCCADDDDDDAFFFDDDDDDA.", "..ACCCCCCADDDDDDDAADDDDDAAA.", "..ACCCCBBADDDDDDDDDDHHDADDA.",
+       "..ACCCBCCADDDDDDDDDDDDDDDA..", "..ACCCBCCCADDDDDDDDAAAAAA...", "..ACBCCBCCADDDDDDDA.........", "..AACBCCCCADDDDDDDA.........",
+       "...AABBBBBAADDDDDA..........", ".....AAAAAAAAAAAAA..........", "............................", "............................"
+     ]},
+     "full": {"colors": ["#372836", "#514077", "#7455a9", "#f8f1eb", "#9e78d2", "#fff9ed", "#67a8cb", "#f19799", "#d3c8d3", "#77add4"], "rows": [
+       "....................................", "....................................", "............................A.......", "..................AAAAAAAA..A.......",
+       "...............ABCACCCCAACCAD.......", "...............ABECCCCCCCACADA......", "..............ABECCCCCCCCACBDA......", "..............ABCCCCCCCCCCADBAA.....",
+       ".............ABCCCCCCCCCCCCAAAA.....", ".............ABCCCCCCCCCCCCAAAA.....", "............ABCCCCACCCAAAAAADAA.....", "............ABCCCCAACADDDDAADDA.....",
+       "............ACCCCCCADDDDAFGFADAA....", "............ACCAAAAADDDDAFGAADDDAA..", "............ACACCCADDDDDAFGAADDADDA.", "............AACCCCADDDDDDAGGGDDDDDA.",
+       "............ACCCCCADDDDDDDAADDDDAAA.", "......AAAAAAACCCCBADDDDDDDDDDHDADDA.", ".....ACCCCCCACCCBCADDDDDDDDDDDDDDA..", "....ACCCCCCCACBCCBCADDDDDDDA........",
+       "...ACCCIIIIAAACBCCCADDDDDDDA........", "...ACCICCCCADAABBBBAADDDDDA.........", "...ACICCCCADDDDAAAAAAAAAAAA.........", "..ACCICCCCADDDJDDDDDDDDDDDA.........",
+       "..ACICCCCCADDJDJDDDDDDDDDAA.........", "..ACICCCCAAAAAJJDDAAAADDDAA.........", "..ACCCCCCAADDAJDDDADDADDAIA.........", "...ACCCCA.ADDDADDDADDDAAAIA.........",
+       "...ACCCCA.ADDDAAAAADDDAIIIA.........", "...ACCAA..ADDDAIIIADDDAIIIA.........", "..ACAA....ADDAAIIIADDAAIIIA.........", "..AA......ADDAAIIIADDAAIIIA.........",
+       "..........ADDAAIIIADDAAIIIIA........", "..........ADDDAAAAADDDAAAAAA........", "..........AAAAA...AAAAA.............", "...................................."
+     ]}},
+    {"name": "蘋果嘉兒",
+     "head": {"colors": ["#372836", "#b68145", "#dab17b", "#efc86d", "#936448", "#ffc183", "#729f59", "#fff9ed", "#f19799"], "rows": [
+       "............................", "............................", "............................", "........AAAAAAAAA...........",
+       "......AABBACCCCCADA.........", ".....ABDDAEEEEEECADAA.......", ".....ABAAAEEEEEEECAAAAA.....", "....ABBAEEEEEEEEEEEEEEEA....",
+       "....ABAAEEEEEEEEEEEEEEEA....", "...ABBDDAAAEEEEEEEEEEAA.....", "...ABBDDDAFAAAAAAAAAAAA.....", "..ABDBDDDAFFFFFFFFFFFAA.....",
+       "..ABDBDDDDAFFFFFFAAFFFA.....", "..ADDBDDDDAFFFFFAGHAFFA.....", "..ADDBDDDDAFFFFAHGHAAFAA....", "..ADDBDDDDAFFFFAHGAAAFFFAA..",
+       "..ADDBDDDAFFFFFAHGAAAFFAFFA.", "..ADDBDDDAFFFFFFAGGGFFFFFFA.", "..ADBDDDDAFFFFFFFAAFFFFFAAA.", "..ADBDDDDAFFFFFFFFFFIIFAFFA.",
+       "..ADBDDDDAFFFFFFFFFFFFFFFA..", "..ADDBBDDDAFFFFFFFFAAAAAA...", "..ADDDDBDDAFFFFFFFA.........", "..ABDDDDDDAFFFFFFFA.........",
+       "...AADDDDDDAFFFFFA..........", ".....AAAAAAAAAAAAA..........", "............................", "............................"
+     ]},
+     "full": {"colors": ["#372836", "#b68145", "#efc86d", "#936448", "#dab17b", "#ffc183", "#fff9ed", "#729f59", "#f19799", "#e29b56", "#6f9355", "#c84e4e"], "rows": [
+       "....................................", "....................................", "....................................", "..................AAAAAAAA..........",
+       "...............ABCADDDDDDEACA.......", "...............ABAADDDDDDDEAAAA.....", "..............ABBADDDDDDDDDDDDDA....", "..............ABAADDDDDDDDDDDDDA....",
+       ".............ABBCCAADDDDDDDDDAA.....", ".............ABBCCAFAAAAAAAAAAA.....", "............ABCBCCAFFFFFFFFFFAA.....", "............ABCBCCCAFFFFFFAAFFA.....",
+       "............ACCBCCCAFFFFAGHGAFAA....", "............ACCBCCCAFFFFAGHAAFFFAA..", "............ACCBCCAFFFFFAGHAAFFAFFA.", "............ACCBCCAFFFFFFAHHHFFFFFA.",
+       "............ACBCCCAFFFFFFFAAFFFFAAA.", "......AAAAAAACBCCCAFFFFFFFFFFIFAFFA.", ".....ACCCCCCACBCCCAFFFFFFFFFFFFFFA..", "....ACCCCCCCACCCCBCAFFFFFFFA........",
+       "...ACCCJJJJAABCCCCCAFFFFFFFA........", "...ACCJCCCCAFAACCCCCAFFFFFA.........", "...ACJCCCCAFFFFAAAAAAAAAAAA.........", "..ACCJCCCCAFFFKFFFFFFFFFFFA.........",
+       "..ACJCCCCCAFFLLFFFFFFFFFFAA.........", "..ACJCCCCAAAALLLFFAAAAFFFAA.........", "..ACCCCCCAAFFAFLFFAFFAFFAJA.........", "...ACCCCA.AFFFAFFFAFFFAAAJA.........",
+       "...ACCCCA.AFFFAAAAAFFFAJJJA.........", "...ACCAA..AFFFAJJJAFFFAJJJA.........", "..ACAA....AFFAAJJJAFFAAJJJA.........", "..AA......AFFAAJJJAFFAAJJJA.........",
+       "..........AFFAAJJJAFFAAJJJJA........", "..........AFFFAAAAAFFFAAAAAA........", "..........AAAAA...AAAAA.............", "...................................."
+     ]}}
+  ]},
+  {"title": "迪士尼公主", "items": [
+    {"name": "艾莎",
+     "head": {"colors": ["#372836", "#fbedd0", "#fff9ed", "#ffd9b0", "#edab87", "#5b9bcb", "#f19799", "#9e5357", "#d1b998", "#438cae", "#70c4e6", "#88cce9"], "rows": [
+       "............................", "............................", ".............AAA............", "..........AAABBBAA..........",
+       "........AABBBCCCBBAA........", ".......ABBBCCBBBCCBBA.......", "......ABBCCBBBBBBBBBBA......", "......ABCBBBBBBBAABBBA......",
+       ".....ABBBBBBBBBADDABBBA.....", ".....ABBBBBBBBADDEABBBA.....", "....AABBBBBAAADDDABBBABA....", "....AABBAAADDDDDDABBBABA....",
+       "....AABBADDDDDDDDABBAABA....", "....ABAADDDDDDDDDDABAABA....", "....ABAADCADDDDCADAAEABA....", "....ABADDAADDDDAADDAEABA....",
+       "....AAADDAFDDDDAFDDDEAAA....", ".....ABAGGDDDDDDGGDEABA.....", ".....AAAEDDDHHDDDDEIIAA.....", "......AAAEDDDDDDDEIBBI......",
+       ".......AAAEDDDDDEIBBBBI.....", "........AAADEEEEDIIIIBI.....", ".......AAJKAAAAAIBBBBI......", "......AJKKKKAADAIBBBBIA.....",
+       ".....LAJKKKKKKAKIIIBBIA.....", ".....LJKKKKKKKKIBBBIILJA....", ".....AJKLKKKKKKIBBBIKKJA....", "....AAKKKKKKKKKKIIIKKKKAA..."
+     ]},
+     "full": {"colors": ["#372836", "#fbedd0", "#fff9ed", "#ffd9b0", "#edab87", "#f19799", "#9e5357", "#d1b998", "#5a91b3", "#76c9e9", "#4796bb", "#abcfe7", "#e8f4f8"], "rows": [
+       "....................................", "....................................", ".................AAA................", "..............AAABBBAA..............",
+       ".............ABBBCCCBBAA............", "...........ABCCBBBBBBBBBA...........", "...........ABBBBBBBBAABBA...........", "..........ABBBBBBBBADDABBA..........",
+       "..........ABBBBBBBADDEABBA..........", ".........AABBBBAAADDDABBABA.........", ".........AABBAADDDDDDABBABA.........", ".........AABBDDDDDDDDABBABA.........",
+       ".........ABAADDDDDDDDDABABA.........", ".........ABAACADDDDCADAAABA.........", ".........ABADAADDDDAADDAABA.........", "..........ABAFDDDDDDFFDEBA..........",
+       "..........AAADDDGGDDDDEHAA..........", "...........AAEDDDDDDDEHBH...........", "..........IAAAEDDDDDEHBBBH..........", "..........IAAAADEEEEDHHHBH..........",
+       "..........ADDAJJJJJJJJADDA..........", ".........IADDAJJJJJJJJADDAI.........", ".........ADDDDAJJJJJJADDDDA.........", ".........ADDDDAAAAAAAADDDDA.........",
+       "........IADDDAKJJJJJJKADDDAI........", "........IADDAKJJJJJJJJADDDAI........", "........IAAAKJJKJJJJKJJADAALI.......", "........ILAKKJKJJJJJJKJKAALLI.......",
+       "........IAKKJJKJJMJJJKJJKKALLI......", "........IAKJJKJJJJJJJJKJJKKALI......", ".......IAMKJJKJJJJJJJJKJMKKALLI.....", ".......IAKJJJKJJJJMJJJKJJJKKALI.....",
+       ".......AAAKKKKKKKKKKKKKKKKKAAI......", ".......IIIAAAAAAAAAAAAAAAAAII.......", "...........AAAAAA..AAAAAA...........", "...................................."
+     ]}},
+    {"name": "小美人魚",
+     "head": {"colors": ["#372836", "#ed504f", "#ff8a78", "#af3448", "#ffd9b0", "#fff9ed", "#548aa2", "#f19799", "#edab87", "#9e5357", "#3b8f79", "#68ba9d", "#8866ac"], "rows": [
+       "............................", "............................", "............................", ".........AAAAAAAAAA.........",
+       ".......AAAAAAAAABBBAA.......", "......AAABBBBBBBAAABBA......", ".....AABBBBCCCBBBABAABAA....", ".....ABBCCCBBBBBBADDBAABA...",
+       "....AABCBBBBBBBBAABBBBABA...", "....ABCBBBBBBBAAAABBBBBABA..", "...AACBBBBBBAAEEEEABBBBABA..", "...ABBBBBBAAEEEEEEABBBBABA..",
+       "..AABBBBAAEEEEEEEEEABBABBBA.", "..AABBBAAEEEEEEEEEEABBABBBA.", "..ABABAAEFAEEEEFAEEABABBBBA.", "..ABABAAEAAEEEEAAEEEAABBBBA.",
+       "...ABAAEEAGEEEEAGEEEAABBBBA.", "...ABBAAHHEEEEEEHHEIABBBBA..", "....AADAIEEEJJEEEEIIABBBBA..", ".....AADAIEEEEEEEIIABBBBBA..",
+       ".......ADAIEEEEEIIABBBBBBA..", "........AAAEIIIIEAAABBBBBA..", ".......AAKLAAAAAAALKAABBA...", "......AKLLLLAAEAALLLLKAA....",
+       "......AKLLLMMMMMMLLLLKA.....", ".....AKLLLLMMMMMMLLLLLKA....", ".....AKLLLLLLLLLLLLLLLKA....", "....AALLLLLLLLLLLLLLLLLAA..."
+     ]},
+     "full": {"colors": ["#372836", "#ed504f", "#ff8a78", "#af3448", "#ffd9b0", "#fff9ed", "#f19799", "#edab87", "#9e5357", "#9670b4", "#378e7d", "#66bfa3", "#a5dbc2", "#8cceaa"], "rows": [
+       "....................................", "....................................", "....................................", ".............AAAAAAAAAA.............",
+       "............AAAAAAAABBBA............", "..........AABBBCCCBBBABABAA.........", "..........ABBCCBBBBBBADDAABA........", ".........AABCBBBBBBBAABBBABA........",
+       ".........ABCBBBBBBAAAABBBBABA.......", "........AACBBBBBAAEEEEABBBABA.......", "........ABBBBBAAEEEEEEABBBABA.......", ".......AABBBBAEEEEEEEEEABABBB.......",
+       ".......AABBBAEEEEEEEEEEABABBB.......", ".......ABABAAFAEEEEFAEEAABBBB.......", ".......ABABAAAAEEEEAAEEEABBBB.......", "........ABBAAGEEEEEEGGEHBBBBA.......",
+       ".........AADAEEEIIEEEEHHBBBBA.......", "..........AADHEEEEEEEHHABBBBA.......", "...........AAAHEEEEEHHABBBBBA.......", "..........AEEAAEHHHHEAAABBBBA.......",
+       "..........AEEAJJJJJJJJAEEA..........", "..........AEEEAJJJJJJAEEEA..........", "..........AAAAAAAAAAAAEEEA..........", "...........AKKLAAAAAAAEAA...........",
+       "..........AKKLLLLLLLLLAKA...........", "..........ALLLLLLLLLLLKA............", "..........AKMLLLLLLLLLLA............", "..........AKLMLLLLLLLLKA.....AA.....",
+       "...........AKMLLLLLLLLA....AANA.....", "...........AKLMMLLLLLAAAAAANNNA.....", "............AKLLMMMMLLKKNNNNNKA.....", ".............ALLLLLLLNNNNNNNNA......",
+       "...............AALLLNNNNNKKAA.......", "................AKKNNNNNAAA.........", ".................AAAKKNA............", "....................AAA............."
+     ]}},
+    {"name": "貝兒",
+     "head": {"colors": ["#372836", "#714637", "#4d322e", "#f7cb67", "#ffd9b0", "#fff9ed", "#8b603a", "#f19799", "#edab87", "#9e5357", "#d89d3b", "#f5c95d"], "rows": [
+       "............AAAA............", "..........AABBBBAA..........", ".........ABCCCCCCBA.........", "........ABCBBBBBBCBA........",
+       "........ABAAAAABBBCA........", "........AADDDDDDDAAA........", ".......ADDBBCCCCCDDAA.......", "......ADBBCCBBBBBBCDDAA.....",
+       ".....ABBCCBBBBAABBBBBBA.....", ".....ABCBBBBBAEEAABBBBBA....", "....AABBBBBBAEEEEEABBBBA....", "....AABBBBAAEEEEEEABBBBA....",
+       "....AABBBAEEEEEEEEEABBAA....", "....AABBAEEEEEEEEEEABBAA....", "....AABAEFAEEEEFAEEABABA....", "....AABAEAAEEEEAAEEEAAAA....",
+       "....AAAEEAGEEEEAGEEEAAAA....", ".....AAAHHEEEEEEHHEIAAA.....", ".....ADAIEEEJJEEEEIIADA.....", "......DCAIEEEEEEEIIACD......",
+       ".......ACAIEEEEEIIACA.......", "........AAAEIIIIEAAA........", ".......AAKLAAAAAAALKAA......", "......AKLLLLAAEAALLLLKA.....",
+       "......AKLLLLLLALLLLLLKA.....", ".....AKLLLLLLLLLLLLLLLKA....", ".....AKLLLLLLLLLLLLLLLKA....", "....AALLLLLLLLLLLLLLLLLAA..."
+     ]},
+     "full": {"colors": ["#372836", "#714637", "#4d322e", "#f7cb67", "#ffd9b0", "#fff9ed", "#f19799", "#edab87", "#9e5357", "#f3c85f", "#e29e45", "#ffe7a1"], "rows": [
+       "................AAAA................", "..............AABBBBAA..............", ".............ABCCCCCCBA.............", ".............BCBBBBBBCBA............",
+       ".............BAAAAABBBCA............", "............ADBBCCCCCDDA............", "...........ADBCCBBBBBBCDAA..........", "..........ABBCBBBBAABBBBBA..........",
+       "..........ABCBBBBAEEAABBBBA.........", ".........AABBBBBAEEEEEABBBA.........", ".........AABBBAAEEEEEEABBBA.........", ".........AABBAEEEEEEEEEABAA.........",
+       ".........AABBEEEEEEEEEEABAA.........", ".........AABAFAEEEEFAEEAABA.........", ".........AABAAAEEEEAAEEEAAA.........", "..........AAAGEEEEEEGGEHAA..........",
+       "..........ADAEEEIIEEEEHHDA..........", "...........DCHEEEEEEEHHAD...........", "...........AAAHEEEEEHHACA...........", "...........AAAAEHHHHEAAAEA..........",
+       "..........AEEAJJJJJJJJAEEA..........", "..........AEEAJJJJJJJJAEEA..........", ".........AEEEEAJJJJJJAEEEEA.........", ".........AEEEEAAAAAAAAEEEEA.........",
+       ".........AEEEAKJJJJJJKAEEEA.........", ".........AEEAKJJJJJJJJAEEEA.........", ".........AAAKJJKJJJJKJJAEAA.........", "..........AKKJKJJJJJJKJKAA..........",
+       ".........AKKJJKJJLLJJKJJKKA.........", ".........ALLJKJLLJJLLJKJLLKA........", "........AKKJLLLJJJJJJLLLJKKA........", "........AKJJJKJJJJJJJJKJJJKKA.......",
+       ".......AAAKKKKKKKKKKKKKKKKKAA.......", "..........AAAAAAAAAAAAAAAAA.........", "...........AAAAAA..AAAAAA...........", "...................................."
+     ]}},
+    {"name": "樂佩",
+     "head": {"colors": ["#372836", "#c68a47", "#f9d166", "#ffd9b0", "#e384b7", "#fff9ed", "#67a17f", "#f19799", "#edab87", "#9e5357", "#805a9a", "#b387d3"], "rows": [
+       "............................", "............................", "............................", "...........AAAAAA...........",
+       ".........AAAAAABBAA.........", "........AACCCCCAAAAA........", ".......ACCCCBBBBBBCAA.......", "......ACCCBBCCCCCCBBCAA.....",
+       ".....ACCBBCCCCAACCCCCCA.....", ".....ACBCCCCCADDAACCCCCA....", "....AACCCCCCADDDDDACCCCA....", "....AAEECCAADDDDDDACCCCA....",
+       "....AAFECADDDDDDDDDACCAA....", "....AACCADDDDDDDDDDACCAA....", "....AACADFADDDDFADDACEEA....", "...ACACADAADDDDAADDDAFEA....",
+       "...ACBADDAGDDDDAGDDDAABA....", "...ACBAAHHDDDDDDHHDIACA.....", "..ACCBAAIDDDJJDDDDIIACA.....", "..ACCBABAIDDDDDDDIIACCA.....",
+       "..ACCB.ABAIDDDDDIIAEECA.....", "..ACCA..AAADIIIIDAAFECCA....", "..ACCA.AAKLAAAAAAALKAACA....", "..ACAAAKLLLLAADAALLLLKAA....",
+       "..AA..AKLLLLLLALLLLLLKAA....", ".....AKLLLLLLLLLLLLLLLKA....", ".....AKLLLLLLLLLLLLLLLKA....", "....AALLLLLLLLLLLLLLLLLAA..."
+     ]},
+     "full": {"colors": ["#372836", "#c68a47", "#f9d166", "#ffd9b0", "#906350", "#e384b7", "#fff9ed", "#ebba61", "#f19799", "#edab87", "#9e5357", "#ffd97d", "#bb90d3", "#875da4", "#db7eb2"], "rows": [
+       "....................................", "....................................", "....................................", "...............AAAAAA...............",
+       ".............AAAAAABBAA.............", "............ACCCBBBBBBCA............", "...........ACCBBCCCCCCBBAA..........", "..........ACCBCCCCAACCCCCA..........",
+       "..........ACBCCCCADDAACCCCA.........", ".........AACCCCCADDDDDACCCA.........", "........EAAFFCAADDDDDDACCCA.........", "........EAAGFADDDDDDDDDACAA.........",
+       ".......EHAACCDDDDDDDDDDACAA.........", ".......EHAACAGADDDDGADDAFFA.........", ".......EACACAAADDDDAADDDGFA.........", "......EHACBAAIDDDDDDIIDJCA..........",
+       "......EACCBAADDDKKDDDDJJCA..........", "......EACCBABJDDDDDDDJJACA..........", ".....EHACCBAAAJDDDDDJJAFCA..........", ".....EHACCAAAAADJJJJDAAGCCA.........",
+       ".....EHLHHADDAMMMMMMMMADDA..........", ".....EHLHHADDAMMMMMMMMADDA..........", ".....EHLHADDDDAMMMMMMADDDDA.........", ".....EHLHADDDDAAAAAAAADDDDA.........",
+       ".....EHLHADDDANMMMMMMNADDDA.........", ".....EHLHADDANMMMMMMMMADDDA.........", ".....ELHHAAANMMNMMMMNMMADAA.........", "....EHLHHEANNMNMMMMMMNMNAA..........",
+       "....ELOOHANNMMNMMMMMMNMMNNA.........", "....ELHHHANMMNMMMMMMMMNMMNNA........", "....ELHHANNMMNMMMMMMMMNMMNNA........", "...EHHLHANMMMNMMMMMMMMNMMMNNA.......",
+       "...EHHLAAANNNNNNNNNNNNNNNNNAA.......", "....EHHHOOAAAAAAAAAAAAAAAAA.........", ".....EHHHEEAAAAAA..AAAAAA...........", "......EEE..........................."
+     ]}},
+    {"name": "白雪公主",
+     "head": {"colors": ["#372836", "#d94c56", "#35303c", "#ffd9b0", "#fff9ed", "#edab87", "#6b5056", "#f19799", "#9e5357", "#e1aa42", "#6184ba", "#ca4d5a", "#f4cc65"], "rows": [
+       "............................", ".......AAAAA....AA..........", ".......ABBBBA.AABBAA........", "........ABBBBABBBBA.........",
+       "........ABBBBBBBBBA.........", "......AACABBAAAABACA........", ".....ACCCCAACCCCAACCA.......", ".....ACCCCCCCCCCCCCCCA......",
+       ".....ACCCCCCCCACCCCCCCA.....", ".....ACCCCCCCADACCCCCCA.....", "....AACCCCCAADDDACCCCCAA....", "....ACCCCCADDDDDDAACCCAA....",
+       "....ACCCAADDDDDDDDDACCAA....", "....ACCADDDDDDDDDDDDACAA....", "....ACCADEADDDDEADDDFAAA....", "....ACCADAADDDDAADDDFAAA....",
+       "....AAADDAGDDDDAGDDDFAAA....", ".....AAAHHDDDDDDHHDFACA.....", ".....AAAFDDDIIDDDDFFAAA.....", "......AAAFDDDDDDDFFAAA......",
+       ".......AAAFDDDDDFFAAA.......", "........AAADFFFFDAAA........", ".......AAJKAAAAAAAKJAA......", "......LLLKKKAADAAKKLLLA.....",
+       "......LLLKKKKKAKKKKLLLA.....", ".....AJKKKKKKKKKKKKKKKJA....", ".....AJKKKMMMMMMMMKKKKJA....", "....AAKKKKMMMMMMMMKKKKKAA..."
+     ]},
+     "full": {"colors": ["#372836", "#d94c56", "#35303c", "#ffd9b0", "#fff9ed", "#f19799", "#edab87", "#9e5357", "#d65460", "#5b82b6", "#d59744", "#f5cd70"], "rows": [
+       "....................................", "............AAAA....AA..............", "............ABBBA.AABBAA............", ".............BBBBABBBBA.............",
+       ".............BBBBBBBBBA.............", "..........ACCCAACCCCAACC............", "..........ACCCCCCCCCCCCCA...........", "..........ACCCCCCCACCCCCCA..........",
+       "..........ACCCCCCADACCCCCA..........", ".........AACCCCAADDDACCCCAA.........", ".........ACCCCADDDDDDAACCAA.........", ".........ACCCADDDDDDDDDACAA.........",
+       ".........ACCADDDDDDDDDDDCAA.........", ".........ACCAEADDDDEADDDAAA.........", ".........ACCAAADDDDAADDDAAA.........", "..........AAAFDDDDDDFFDGCA..........",
+       "..........AAADDDHHDDDDGGAA..........", "...........AAGDDDDDDDGGAA...........", "...........AAAGDDDDDGGAAA...........", "...........IIAADGGGGDAAAIA..........",
+       "..........AIIAJJJJJJJJAIIA..........", "..........ADDAJJJJJJJJADDA..........", ".........ADDDDAJJJJJJADDDDA.........", ".........ADDDDAAAAAAAADDDDA.........",
+       ".........ADDDAKLLLLLLKADDDA.........", ".........ADDAKLLLLLLLLADDDA.........", ".........AAAKLLKLLLLKLLADAA.........", "..........AKKLKLLLLLLKLKAA..........",
+       ".........AKKLLKLLLLLLKLLKKA.........", ".........AKLLKLLLLLLLLKLLKKA........", "........AKKLLKLLLLLLLLKLLKKA........", "........AKLLLKLLLLLLLLKLLLKKA.......",
+       ".......AAAKKKKKKKKKKKKKKKKKAA.......", "..........AAAAAAAAAAAAAAAAA.........", "...........AAAAAA..AAAAAA...........", "...................................."
+     ]}},
+    {"name": "灰姑娘",
+     "head": {"colors": ["#372836", "#f9d677", "#c28e45", "#8bbdeb", "#ffd9b0", "#fff9ed", "#6297bf", "#f19799", "#edab87", "#9e5357", "#5999c9", "#9dcbeb"], "rows": [
+       "............AAAA............", "..........AABBBBAA..........", ".........ABCCCCCCBA.........", "........ABCBBBBBBCBA........",
+       "........ABAAAAABBBCA........", "........AADDDDDDDAAA........", ".......ADDBBCCCCCDDAA.......", "......ADBBCCBBBBBBCDDAA.....",
+       ".....ABBCCBBBBAABBBBBBA.....", ".....ABCBBBBBAEEAABBBBBA....", "....AABBBBBBAEEEEEABBBBA....", "....AABBBBAAEEEEEEABBBBA....",
+       "....AABBBAEEEEEEEEEABBAA....", "....AABBAEEEEEEEEEEABBAA....", "....AABAEFAEEEEFAEEABABA....", "....AABAEAAEEEEAAEEEAAAA....",
+       "....AAAEEAGEEEEAGEEEAAAA....", ".....AAAHHEEEEEEHHEIAAA.....", ".....ADAIEEEJJEEEEIIADA.....", "......DCAIEEEEEEEIIACD......",
+       ".......ACAIEEEEEIIACA.......", "........AAAEIIIIEAAA........", ".......AAKLAAAAAAALKAA......", "......AKLLLLAAEAALLLLKA.....",
+       "......AKLLLLLLALLLLLLKA.....", ".....AKLLLLLLLLLLLLLLLKA....", ".....AKLLLLLLLLLLLLLLLKA....", "....AALLLLLLLLLLLLLLLLLAA..."
+     ]},
+     "full": {"colors": ["#372836", "#f9d677", "#c28e45", "#8bbdeb", "#ffd9b0", "#fff9ed", "#f19799", "#edab87", "#9e5357", "#a3d3ed", "#649bc5", "#e8f4f8"], "rows": [
+       "................AAAA................", "..............AABBBBAA..............", ".............ABCCCCCCBA.............", ".............BCBBBBBBCBA............",
+       ".............BAAAAABBBCA............", "............ADBBCCCCCDDA............", "...........ADBCCBBBBBBCDAA..........", "..........ABBCBBBBAABBBBBA..........",
+       "..........ABCBBBBAEEAABBBBA.........", ".........AABBBBBAEEEEEABBBA.........", ".........AABBBAAEEEEEEABBBA.........", ".........AABBAEEEEEEEEEABAA.........",
+       ".........AABBEEEEEEEEEEABAA.........", ".........AABAFAEEEEFAEEAABA.........", ".........AABAAAEEEEAAEEEAAA.........", "..........AAAGEEEEEEGGEHAA..........",
+       "..........ADAEEEIIEEEEHHDA..........", "...........DCHEEEEEEEHHAD...........", "...........AAAHEEEEEHHACA...........", "...........AAAAEHHHHEAAAEA..........",
+       "..........AEEAJJJJJJJJAEEA..........", "..........AEEAJJJJJJJJAEEA..........", ".........AEEEEAJJJJJJAEEEEA.........", ".........AEEEEAAAAAAAAEEEEA.........",
+       ".........AEEEAKJJJJJJKAEEEA.........", ".........AEEAKJJJJJJJJAEEEA.........", ".........AAAKJJKJJJJKJJAEAA.........", "..........AKKJKJJJJJJKJKAA..........",
+       ".........AKKJJKJJLJJJKJJKKA.........", ".........AKJJKJJJJJJJJKJJKKA........", "........ALKJJKJJJJJJJJKJLKKA........", "........AKJJJKJJJJLJJJKJJJKKA.......",
+       ".......AAAKKKKKKKKKKKKKKKKKAA.......", "..........AAAAAAAAAAAAAAAAA.........", "...........AAAAAA..AAAAAA...........", "...................................."
+     ]}}
+  ]},
+  {"title": "漫威英雄", "items": [
+    {"name": "蜘蛛人",
+     "head": {"colors": ["#372836", "#dc5355", "#9c3548", "#b93e4c", "#fff9ed", "#344973", "#496faa", "#d7545b"], "rows": [
+       "............................", "...........AAAAAA...........", ".........AABBCBBBAA.........", ".......ACBBBBCBBBBBCA.......",
+       "......ABCBBBBCBBBBCBBA......", "......ABBCBBBCBBBBCBDA......", ".....ABBBCBBBCBBBCBBDDA.....", "....ABBBBBCBBCBBBCBBDDDA....",
+       "....CABBBBCBBCBBCBBBDDAC....", "....AAAABBBCBCBBCBBBAAAD....", "...ABAEEAABCBCBCBBAAEEADA...", "...ABAEEEEABCCCBBAEEEEADA...",
+       "...ABBAEEEACCCCCCAEEEADDA...", "...ABBAEEEEABCCBAEEEEADDA...", "...ABBAEEEEACCCBAEEEEADDA...", "...ABBAEEEEEACCAEEEEEADDA...",
+       "....ABBAEEEEACBAEEEEADDD....", "....CCCCAEAABCBBAAEACCCC....", "....ABBBBACBBCBBCDADDDDA....", ".....ABBBBCBBCBBDCDDDDA.....",
+       "......ABBCBBBCBDDCDDDD......", "......ABCBBBDCDDDCDDDA......", "......AACDDDDCDDDCDAAA......", ".....AFGGAABBBBBDCAGFFA.....",
+       "....AFGGGGHHHHHHHGGGGGFA....", "...AFGGGGGHHAAAHHGGGGGGFA...", "...AFGGGGGHHAAAHHGGGGGGFA...", "..AAGGGGGGHHHHHHHGGGGGGGAA.."
+     ]},
+     "full": {"colors": ["#372836", "#dc5355", "#9c3548", "#b93e4c", "#fff9ed", "#3b527f", "#557db5", "#344973", "#496faa", "#d9585d"], "rows": [
+       "....................................", "...............AAAAAA...............", ".............AABBCBBBAA.............", "............CBBBBCBBBBBC............",
+       "...........ACBBBBCBBBBCBA...........", "...........ABCBBBCBBBBCBA...........", ".........ABBBBCBBCBBBCBBDDA.........", ".........CABBBCBBCBBCBBBDAC.........",
+       ".........AAABBBCBCBBCBBBAAD.........", "........ABAEAABCBCBCBBAAEADA........", "........ABAEEEABCCCBBAEEEADA........", "........ABBAEEACCCCCCAEEADDA........",
+       "........ABBAEEEABCCBAEEEADDA........", "........ABBAEEEACCCBAEEEADDA........", "........ABBAEEEEACCAEEEEADDA........", ".........ABBEEEEACBAEEEEDDD.........",
+       ".........CCCAEAABCBBAAEACCC.........", "..........ABBBCBBCBBDCDDDA..........", ".........AFABCBBBCBDDCDDDAA.........", "........AFFACBBBDCDDDCDDAFFA........",
+       "........AFFACDDDDCDDDCDAAGFA........", ".......AFFAHIAABBBBBDCAIHAFFA.......", ".......AFFGGGJJJAAAAJJJGGFFFA.......", "......JJJJGGGGJAAAAAAJGGGJJJA.......",
+       "......JJJJFFFGJAJJJJAJAFFJJJFA......", ".....AJJJJFFAFGJJJJJJGAFFJJJFA......", "......JJJJFFAFGGGGGGGGFAFJJJFA......", "......AFFFAAFFFGGGGGGGFAFFFFA.......",
+       ".......AAAAFFFFFFFFFFFFFAAAAA.......", "..........AAAAAAAFFAAAAAA...........", ".........AJJJJJJAAFAJJJJA...........", ".........AJJJJJJAAFAJJJJJA..........",
+       "........AJJJJJJJA.AJJJJJJA..........", "........AJJJJJJJA.AJJJJJJA..........", "........AAAAAAAAA.AAAAAAAA..........", "...................................."
+     ]}},
+    {"name": "鋼鐵人",
+     "head": {"colors": ["#372836", "#c64c50", "#f6c267", "#dd9350", "#a2e5ea", "#7d3244", "#b73e48"], "rows": [
+       "............................", "..........AAAAAAAA..........", "........AABBBBBBBBA.........", ".......ABBBBBBBBBBBAA.......",
+       "......ABBBAAAAAAABBBBA......", "......ABAACCCCCCCAABBBA.....", ".....ABACCCCCCCCCCCAABA.....", ".....ABACCCCCCCCCCCDABBA....",
+       "....ABBACCCCCCCCCCCDABBA....", "....ABBACCCCCCCCCCDDDABA....", "....ABACCCCCCCCCCCDDDABA....", "....ABACCCCCCCCCCCDDDABA....",
+       "....ABACEEEEACCAEEEEDABA....", "....ABACAAAAACCAAAAADBBA....", "....ABBACCCCCCCCDDDDDBBA....", "....ABBACCCCCCCCDDDDBBBA....",
+       "....ABBBACCCCCCCDDDABBBA....", "....ABBBACCCCCCCDDDABBBA....", "....ABBBACCAAAAAADDABBA.....", ".....ABBACCCCCCDDDDABBA.....",
+       ".....ABBACCCCCDDDDDABA......", "......ABBAACDDDDCAABBA......", "......AAABBAAAAAABBBAA......", ".....AFGGABBBBBBBBAAFFA.....",
+       "....AFGGGGAAAAAAAAGGGGFA....", "...AFGGGGGGGEEEEGGGGGGGFA...", "...AFGGGGGGGEEEEGGGGGGGFA...", "..AAGGGGGGGGGGGGGGGGGGGGAA.."
+     ]},
+     "full": {"colors": ["#372836", "#c64c50", "#f6c267", "#dd9350", "#a2e5ea", "#8e384f", "#edb254", "#7d3244", "#b73e48", "#cf5156", "#8fdbe6", "#fff9ed", "#b74651"], "rows": [
+       "....................................", "..............AAAAAAAA..............", "............AABBBBBBBBA.............", "............BBBBBBBBBBBA............",
+       "...........ABBAAAAAAABBBA...........", "...........AAACCCCCCCAABBA..........", "..........ABCCCCCCCCCCCDBBA.........", ".........ABBCCCCCCCCCCCDBBA.........",
+       ".........ABBCCCCCCCCCCDDABA.........", ".........ABACCCCCCCCCCDDABA.........", ".........ABACCCCCCCCCCDDABA.........", ".........ABAEEEEACCAEEEEABA.........",
+       ".........ABAAAAAACCAAAAABBA.........", ".........ABBCCCCCCCCDDDDBBA.........", ".........ABBCCCCCCCCDDDDBBA.........", ".........ABBACCCCCCCDDDABBA.........",
+       ".........ABBACCCCCCCDDDABBA.........", "..........ABACCCCCCDDDDABA..........", ".........AABACCCCCDDDDDAAAA.........", "........AFFABAACDDDDCAABAFFA........",
+       "........AGGAABBAAAAAABBBAGGA........", ".......AFGAHIABBBBBBBBAAHAGFA.......", ".......AFGGGJJJFKLLKFJJJGGGFA.......", "......GGGGJJJJJFKKKKFJJJJGGGA.......",
+       "......GGGGFFFJJJFFFFJJAFFGGGFA......", ".....AGGGGFFAFJJJJJJJJAFFGGGFA......", "......GGGGFFAFJJJJJJJJFAFGGGFA......", "......AFFFAGGGGJJJJJJGGGFFFFA.......",
+       ".......AAAAGGGGFFFFFFGGGAAAAA.......", "..........AGGGGAAFFAAGGGA...........", ".........AMMMMMMAAFAMMMMA...........", ".........AMMMMMMAAFAMMMMMA..........",
+       "........AMMMMMMMA.AMMMMMMA..........", "........AMMMMMMMA.AMMMMMMA..........", "........AAAAAAAAA.AAAAAAAA..........", "...................................."
+     ]}},
+    {"name": "美國隊長",
+     "head": {"colors": ["#372836", "#547cb5", "#fff9ed", "#eef4f4", "#ffd9b0", "#d54e55", "#2e456c", "#3d659c", "#4976a8"], "rows": [
+       "............................", "...........AAAAAA...........", ".........AABBBBBBAA.........", ".......AABBBBBBBBBBAA.......",
+       "......ABBBBBBBBBBBBBBA......", "......ABBBBCCCCCBBBBBA......", ".....ABBBBCCBBBCCBBBBBA.....", "....ABBBBBCCBBBCCBBBBBBA....",
+       "....ABBBBBCCCCCCCBBBBBBA....", "....ABBBBBCCBBBCCBBBBBBA....", "...ABBBBBBBBBBBBBBBBBBBBA...", "...ABBBBBBBBBBBBBBBBBBBBA...",
+       "...ABBBDDDDDBBBBDDDDDBBBA...", "...ABBBDDAADBBBBDAADDBBBA...", "...ABBBDDAADBBBBDAADDBBBA...", "...ABBBBBBBBBBBBBBBBBBBBA...",
+       "....AAABBBBAAAAAAABBBAAA....", "....AAEAAAAEEEEEEEAAAEAA....", "....ABAEEEEEEEEEEEEEEEAA....", ".....AAEEEEEEEEEEEEEEAA.....",
+       "......AAEEEEAAAEEEEEAAA.....", "......AAAEEEEEEEEEAAFFFAA...", "......AAAAAEEEEEEEAFCCCCFAA.", ".....AGHHAAAAAAAAAFCFFFFCFA.",
+       "....AGHHHHHAAAAAAACFICCIFCFA", "...AGHHHHHHHHHHHAFCFICCIFCFA", "...AGHHHHHHHHHHHAFCFIIIIFCA.", "..AAHHHHHHHHHHHHHAACFFFFCAA."
+     ]},
+     "full": {"colors": ["#372836", "#547cb5", "#fff9ed", "#eef4f4", "#ffd9b0", "#324b7a", "#d54e55", "#2e456c", "#3d659c", "#4f78aa", "#ef595c", "#d9585d"], "rows": [
+       "....................................", "...............AAAAAA...............", ".............AABBBBBBAA.............", "............ABBBBBBBBBBA............",
+       "...........ABBBBBBBBBBBBA...........", "...........ABBBCCCCCBBBBA...........", ".........ABBBBCCBBBCCBBBBBA.........", ".........ABBBBCCCCCCCBBBBBA.........",
+       ".........ABBBBCCBBBCCBBBBBA.........", "........ABBBBBBBBBBBBBBBBBBA........", "........ABBBBBBBBBBBBBBBBBBA........", "........ABBBDDDDBBBBDDDDBBBA........",
+       "........ABBBDAADBBBBDAADBBBA........", "........ABBBDAADBBBBDAADBBBA........", "........ABBBBBBBBBBBBBBBBBBA........", ".........AAABBBAAAAAAABBAAA.........",
+       ".........AAEAAAEEEEEEEAAEAA.........", "..........AAEEEEEEEEEEEEAA..........", ".........AFAEEEEAAAEEEEEAAA.........", "........AFFAAEEEEEEEEEAAGGAA........",
+       "........AFFAAAAEEEEEEEAGCCCGAA......", ".......AFFAHIAAAAAAAAAGCGGGCGA......", ".......AFFJJJJJJJJJJJJJJAAAAA.......", "......KKKKJJJJJJJJJJJJJALLLLLA......",
+       "......KKKKFFFCCLLCCLLCALLCCCLLA.....", ".....AKKKKFFACCLLCCLLALLCLLLCLLA....", "......KKKKFFACCLLCCLLALCLJCJLCLA....", "......AFFFAAFFFJJJJJJALCLJCJLCLA....",
+       ".......AAAAFFFFFFFFFFALCLJJJLCLA....", "..........AAAAAAAFFAAALLCLLLCLLA....", ".........ALLLLLLAAFALLALLCCCLLA.....", ".........ALLLLLLAAFALLLALLLLLA......",
+       "........ALLLLLLLA.ALLLLLAAAAA.......", "........ALLLLLLLA.ALLLLLLA..........", "........AAAAAAAAA.AAAAAAAA..........", "...................................."
+     ]}},
+    {"name": "浩克",
+     "head": {"colors": ["#372836", "#34343a", "#565562", "#85b767", "#72a55f", "#fff9ed", "#5b426e", "#885f9e"], "rows": [
+       "............................", ".........AAAA....AAA........", ".......AABBBBAAAABBBA.......", "......ABBCCCCCCCCCCBBA......",
+       ".....ABCCBBBBBBBBBBBBBA.....", "....ABCBBBBBBBBBBBBBBBBA....", "....ABBBBBBBBBBBBBBBBBBA....", "....ABBBBBABBBBBBBBBBBBBA...",
+       "...ABBBBBADABBBBABBBABBBA...", "...ABBBBADDDABAADABADABBA...", "...ABAAADDDDDADDDDADDEAAA...", "...ABADDDDDDDDDDDDDDEEEEA...",
+       "...AADDAAAADDDDDDDAAAAEEA...", "...AADDDDDDADDDDDADDEEEEA...", "...ADDDDFFAAADDDAAAFFEEEA...", "...ADDDDFFAADDDDDAAFFEEEA...",
+       "...ADDDDDDDDDDDDDDDEEEEEA...", "...ADDDDDDDDDDDDDDDEEEEEA...", "...ADDDDDDDDDDDDDDEEEEEDA...", "....ADDDDDDFFFFFFDEEEEDA....",
+       "....ADDDDDDFFFFFAAEEEEA.....", ".....ADDDDAAAAAAEEEEEDA.....", "......AADDDDDEEEEEEDDA......", ".....AGHAADEEEEEEEDAAGA.....",
+       "....AGHHHHAAAAAAAAAHHHGA....", "...AGHHHHHHHHHHHHHHHHHHGA...", "...AGHHHHHHHHHHHHHHHHHHGA...", "..AAHHHHHHHHHHHHHHHHHHHHAA.."
+     ]},
+     "full": {"colors": ["#372836", "#34343a", "#565562", "#85b767", "#72a55f", "#fff9ed", "#68975c", "#5b426e", "#a3c98a", "#8965a3", "#78598a"], "rows": [
+       "....................................", ".............AAAA....AAA............", "............ABBBBAAAABBB............", "...........ABCCCCCCCCCCBA...........",
+       "..........ABCBBBBBBBBBBBBA..........", ".........ABCBBBBBBBBBBBBBBA.........", ".........ABBBBABBBBBBBBBBBBA........", "........ABBBBADABBBBABBBBBBA........",
+       "........ABBBADDDABAADABAABBA........", "........ABAADDDDDADDDDADEAAA........", "........ABADDDDDDDDDDDDDEEEA........", "........AADDAAADDDDDDDAAAEEA........",
+       "........AADDDDDADDDDDADDEEEA........", "........ADDDFFAAADDDAAAFEEEA........", "........ADDDFFAADDDDDAAFEEEA........", "........ADDDDDDDDDDDDDDEEEEA........",
+       "........ADDDDDDDDDDDDDDEEEEA........", ".........ADDDDDFFFFFFDEEEDA.........", ".........ADDDDDFFFFFAAEEEAA.........", "........AGADDDAAAAAAEEEEDAGA........",
+       "........AGGADDDDDEEEEEEDADGA........", ".......AGGAHAADEEEEEEEDAHAGGA.......", ".......AGGDDDDIIDDDDDIDDDGGGA.......", "......DDDDDDDDDDIIIIIDDDDDDDA.......",
+       "......DDDDGGGDDDDDDDDDAGGDDDGA......", ".....ADDDDGAAAAAAAAAAAAAADDDGA......", "......DDDDGAJJJJJJJJJJJJADDDGA......", "......AGGGAAJJJJJJAJJJJJAGGGA.......",
+       ".......AAAAAJJJJJAGAJJJJAAAAA.......", "..........AAAAAAAGGAAAAAA...........", ".........AKKKKKKAAGAKKKKA...........", ".........AKKKKKKAAGAKKKKKA..........",
+       "........AKKKKKKKA.AKKKKKKA..........", "........AKKKKKKKA.AKKKKKKA..........", "........AAAAAAAAA.AAAAAAAA..........", "...................................."
+     ]}},
+    {"name": "雷神索爾",
+     "head": {"colors": ["#372836", "#b1c4d0", "#e6eced", "#e9bc69", "#ffd9b0", "#fff9ed", "#dc9d55", "#c0525a", "#50647a", "#d7dee8"], "rows": [
+       "............................", "............................", "............................", ".A........AAAAAAAA........A.",
+       ".AAA....AABBBBBBBBAA....AAA.", "..ACAA.ABBBBBBBBBBBBA.AACA..", "..ACCCAABBBBBBBBBBBBBACCCA..", "...ACCCABBBBBBBBBBBBACCCA...",
+       "...ACCCCABBBBBBBBBBACCCCA...", "....ACCCABBBBBBBBBBACCCA....", "....ACCCCAAAAAAAAAACCCCA....", "...ADACCCAEEEEEEEEACCCADA...",
+       "...ADAACAEEEEEEEEEEACAADA...", "...ADDACAFAEEEEEFAEACADDA...", "...ADDAAEAAEEEEEAAEEAADDA...", "...ADDAEEAAEEEEEAAEEEADDA...",
+       "...ADDAEEEEEEEEEEEEEEADDA...", "....ADDAAAEEEEEEEAAAADDA....", "....ADDAAGAAAAAAAGGAADDA....", ".....ADDAGGGGAAGGGAADDA.....",
+       ".....ADDDAGGGGGGGGADDDA.....", "......ADDAGGGGGGGGADDA......", "......AAADAAGGGGAADAAA......", ".....AHIIAADAAAADAAIHHA.....",
+       "....AHIIIIIAAAAAAIIIIIHA....", "...AHIIIJJIIIIIIIJJIIIIHA...", "...AHIIIJJIIIIIIIJJIIIIHA...", "..AAIIIIIIIIIIIIIIIIIIIIAA.."
+     ]},
+     "full": {"colors": ["#372836", "#b1c4d0", "#e6eced", "#e9bc69", "#ffd9b0", "#fff9ed", "#dc9d55", "#424e67", "#aabdc9", "#62778d", "#c0525a", "#50647a", "#b6c7d1", "#9eacb8", "#a77e61", "#b44652", "#56556b"], "rows": [
+       "....................................", "....................................", "....................................", "......A.......AAAAAAAA.......A......",
+       "......AAA...AABBBBBBBBAA...AAA......", ".......ACAA.BBBBBBBBBBBB.AACA.......", "........ACCCBBBBBBBBBBBBCCCA........", "........ACCCABBBBBBBBBBACCCA........",
+       ".........ACCABBBBBBBBBBACCA.........", ".........ACCCAAAAAAAAAACCCA.........", "........ADACCAEEEEEEEEACCADA........", "........ADAAAEEEEEEEEEEAAADA........",
+       "........ADDAAFAEEEEEFAEAADDA........", "........ADDAEAAEEEEEAAEEADDA........", "........ADDAEAAEEEEEAAEEADDA........", "........ADDAEEEEEEEEEEEEADDA........",
+       ".........ADDAAEEEEEEEAAADDA.........", "..........ADAGGGGAAGGGAADA..........", ".........AADDAGGGGGGGGADDAA..A......", "........AHHADAGGGGGGGGADAHHAAIA.....",
+       "........AHHAADAAGGGGAADAAJHAIIIA....", ".......AHHAKLAADAAAADAALKAAIIIIIA...", ".......AHHJJJMMJJJJJMMJJJHHAIIIIIA..", "......NNNNJJJJJJJJJJJJJJJNNOAIIIA...",
+       "......NNNNHHHJJJJJJJJJAHHNNNOAIA....", ".....ANNNNHHAHJJJJJJJJAHHNNNHOA.....", "......NNNNHHAHJJJJJJJJHAHNNNHO......", "......AHHHAAHHHJJJJJJJHAHHHHA.O.....",
+       ".......AAAAHHHHHHHHHHHHHAAAAA..O....", "......APPPAAAAAAAHHAAAAAAPPPA..O....", "......APPAQQQQQQAAHAQQQQAPPPPA.O....", "......APPAQQQQQQAAHAQQQQQAPPPA......",
+       ".....APPAQQQQQQQAPAQQQQQQAPPAA......", ".....AAAAQQQQQQQAPAQQQQQQAAA........", "........AAAAAAAAAAAAAAAAAA..........", ".....................AAA............"
+     ]}},
+    {"name": "格魯特",
+     "head": {"colors": ["#372836", "#b5875d", "#718b50", "#d8ad7b", "#865b46", "#fff9ed", "#725142", "#996748"], "rows": [
+       "............................", "............................", "....A....A...A....A....A....", "....AAA.ABA.ABA..ABA.AAA....",
+       "....ABBABBBABBA.ACCBABBA....", "....ACCBBBBBDBBABBDBBBBA....", "....ACCBBBBDDDBBBDDDCCBA....", "....ABDDDDDDDDDDDDDDCCBA....",
+       "....ABDDEDDDDDDDDDDEDDBA....", "....ABDDEDDDDDDDDDEDDDBA....", "....ABDDDEDDDDDDDDEDDDBA....", "....ABDDDEDDDDDDDDEDDDBA....",
+       "....ABDDDAAADDDDAAAEDDBA....", "....ABBDAFAAADDAFAAADDBA....", "....ABBDAFAAADDAFAAADDBA....", "....ABBEAAAAADDAAAAADDBA....",
+       "....ABBEAAAAADDAAAAADDBA....", "....ABBDDAAADDDDAAADDBA.....", ".....ABDDDDDADAADDDDDBA.....", ".....ABBDDDDDADDDDDDBBA.....",
+       "......ABBDDDDDDDDDDDBA......", "......ABBBDDDDDDDDDBBA......", "......AAABBBBBBBBBBAAA......", ".....AGHHAAAAAAAAAAHGGA.....",
+       "....AGHHCCHHHHHHHCCCHHGA....", "...AGHHHHHHHHHHHHCCCHHHGA...", "...AGHHHHHHHHHHHHHHHHHHGA...", "..AAHHHHHHHHHHHHHHHHHHHHAA.."
+     ]},
+     "full": {"colors": ["#372836", "#b5875d", "#718b50", "#d8ad7b", "#865b46", "#fff9ed", "#835a45", "#a77a52", "#725142", "#996748", "#cf9e71", "#745241", "#799254"], "rows": [
+       "....................................", "....................................", ".........A...A...A....A...A.........", ".........AAAABA.ABA..ABAAAA.........",
+       ".........ABBBBBABBA.ACCBBBA.........", ".........ACCBBBBDBBABBDBBBA.........", ".........ABDDDDDDDDDDDDDCBA.........", ".........ABDEDDDDDDDDDDEDBA.........",
+       ".........ABDEDDDDDDDDDEDDBA.........", ".........ABDDEDDDDDDDDEDDBA.........", ".........ABDDEDDDDDDDDEDDBA.........", ".........ABDDAAADDDDAAAEDBA.........",
+       ".........ABBAFAAADDAFAAADBA.........", ".........ABBAFAAADDAFAAADBA.........", ".........ABBAAAAADDAAAAADBA.........", ".........ABBAAAAADDAAAAADBA.........",
+       ".........ABBDAAADDDDAAADBA..........", "..........ABDDDDDADDDDDDBA..........", ".........AGABDDDDDDDDDDDAAA.........", "........AGGABBDDDDDDDDDBAGGA........",
+       "........AGGAABBBBBBBBBBAAHGA........", ".......AGGAIJAAAAAAAAAAJIAGGA.......", ".......AGGHHHHHKHHHHLHHHHGGGA.......", "......HHHHHHHHHHKHHLHHHHHHHHA.......",
+       "......HHHHGGGHHMMHHHLHAGGHHHGA......", ".....AHHHHGGAGHKHHHHLHAGGHHHGA......", "......HHHHGGAGKHHHHHHLGAGHHHGA......", "......AGGGAAGGKHHHHHHLGAGGGGA.......",
+       ".......AAAAGGGKGGGGGGMMGAAAAA.......", "..........AAAAKAAGGAALAAA...........", ".........AGGGGGGAAGAGGGGA...........", ".........AGGGGGGAAGAGGGGGA..........",
+       "........AMMGGGGGA.AGGGGGGA..........", "........AGGGGGGGA.AGGGGGGA..........", "........AAAAAAAAA.AAAAAAAA..........", "...................................."
+     ]}}
+  ]}
+]
+</script>
 <script>
 "use strict";
 
@@ -446,8 +895,7 @@ function textOn(color) {
   return 0.299 * r + 0.587 * g + 0.114 * b >= 155 ? "#241e1d" : "#fffefa";
 }
 
-function makeBoard(showCodes) {
-  const { width, height, cells } = pattern;
+function makeBoard({ width, height, cells }, showCodes) {
   const unit = 24;
   const gutter = 23;
   const edge = gutter * 2;
@@ -632,7 +1080,7 @@ const preview = createViewport($("#preview-stage"), $(".preview-foot"), () => bo
 const modeView = createViewport($("#mode-stage"), $("#mode-tools"), () => referenceImage || board, () => locked);
 
 function refreshBoard() {
-  board = makeBoard(codesInput.checked);
+  board = makeBoard(pattern, codesInput.checked);
   preview.draw();
   modeView.draw();
 }
@@ -801,12 +1249,18 @@ function stopHold() {
   clearTimeout(holdTimer);
   lockButton.classList.remove("holding");
 }
-function openReader(reference = null) {
-  referenceImage = reference;
-  $("#mode-title").textContent = reference ? "原圖對照" : "拼豆模式";
+function openReader({ image = null, title = "拼豆模式", lockOnOpen = false } = {}) {
+  referenceImage = image;
+  $("#mode-title").textContent = title;
+  $("#lock-status").textContent = lockOnOpen ? title + " · 已鎖定" : "畫面已鎖定";
+  dialog.setAttribute("aria-label", title);
   setLocked(false);
   dialog.showModal();
   modeView.fit();
+  if (lockOnOpen) {
+    setLocked(true);
+    lockButton.focus({ preventScroll: true });
+  }
 }
 $("#open-mode").addEventListener("click", () => {
   referenceVersion++;
@@ -823,7 +1277,7 @@ referenceInput.addEventListener("change", async () => {
   error.hidden = true;
   try {
     const reference = await decodePicture(file, 2800);
-    if (version === referenceVersion) openReader(reference);
+    if (version === referenceVersion) openReader({ image: reference, title: "原圖對照" });
   } catch {
     if (version !== referenceVersion) return;
     error.textContent = "無法開啟圖紙。請選擇 JPG、PNG、WebP 或圖紙截圖。";
@@ -884,7 +1338,77 @@ $("#download").addEventListener("click", () => {
   }, "image/png");
 });
 
+const groups = JSON.parse($("#preset-data").textContent);
+
+function presetCard(entry, variant) {
+  const { colors, rows } = entry[variant];
+  const width = rows[0].length;
+  const height = rows.length;
+  const palette = colors.map((hex, index) => ({
+    hex,
+    rgb: hex.slice(1).match(/../g).map((value) => parseInt(value, 16)),
+    code: String(index + 1),
+  }));
+  const cells = rows.flatMap((row) => Array.from(row, (key) => key === "." ? null : palette[key.charCodeAt(0) - 65]));
+  const thumbnail = makeCanvas(width, height);
+  const context = thumbnail.getContext("2d");
+  cells.forEach((color, index) => {
+    if (color) {
+      context.fillStyle = color.hex;
+      context.fillRect(index % width, Math.floor(index / width), 1, 1);
+    }
+  });
+  const button = document.createElement("button");
+  const picture = document.createElement("span");
+  const name = document.createElement("strong");
+  const size = document.createElement("span");
+  button.type = "button";
+  button.className = "character-card";
+  button.setAttribute("aria-label", entry.name);
+  picture.className = "character-picture";
+  picture.setAttribute("aria-hidden", "true");
+  picture.append(thumbnail);
+  name.className = "character-name";
+  name.textContent = entry.name;
+  size.className = "character-size";
+  size.textContent = width + " × " + height + " 格";
+  button.append(picture, name, size);
+  button.addEventListener("click", () => {
+    referenceVersion++;
+    const image = makeBoard({ width, height, cells }, codesInput.checked);
+    openReader({ image, title: entry.name + (variant === "full" ? "全身" : "頭像"), lockOnOpen: true });
+  });
+  return button;
+}
+
+function showGallery(variant) {
+  const sections = groups.map(({ title, items }, index) => {
+    const section = document.createElement("section");
+    const heading = document.createElement("h2");
+    const cards = document.createElement("div");
+    section.className = "character-group";
+    heading.id = "characters-" + index;
+    heading.textContent = title;
+    section.setAttribute("aria-labelledby", heading.id);
+    cards.className = "character-cards";
+    cards.append(...items.map((entry) => presetCard(entry, variant)));
+    section.append(heading, cards);
+    return section;
+  });
+  $("#built-in-patterns").replaceChildren(...sections);
+}
+
+for (const button of $(".pattern-views").querySelectorAll("button")) {
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-pressed") === "true") return;
+    $(".pattern-views [aria-pressed='true']").setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-pressed", "true");
+    showGallery(button.dataset.variant);
+  });
+}
+
 updatePattern();
+showGallery("full");
 </script>
 </body>
 </html>
