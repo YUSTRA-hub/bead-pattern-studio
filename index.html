@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f6ef">
+<title>拼豆圖紙｜圖片轉拼豆格</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f8f6ef;
+    --white: #fffefa;
+    --ink: #252a23;
+    --muted: #656960;
+    --line: #e5e2d7;
+    --green: #283f33;
+    --soft-green: #e7ece3;
+    --brick: #ac483b;
+    --font: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font: 15px/1.55 var(--font);
+    -webkit-text-size-adjust: 100%;
+  }
+  body:has(dialog[open]) { overflow: hidden; overscroll-behavior: none; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .48; }
+  :focus-visible { outline: 3px solid #a25537; outline-offset: 3px; }
+  .wrap { max-width: 1264px; margin: auto; padding-inline: clamp(16px, 4vw, 48px); }
+  .header { border-bottom: 1px solid var(--line); }
+  .header-inner { min-height: 70px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .library-link { padding: 8px; color: var(--green); text-decoration: none; font-size: 14px; font-weight: 750; white-space: nowrap; }
+  .library-link:hover { text-decoration: underline; }
+  .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 17px; letter-spacing: .07em; font-weight: 800; }
+  .mark { display: grid; grid-template-columns: repeat(3, 7px); gap: 2px; padding: 8px; border-radius: 10px; background: #f1dfd5; }
+  .mark i { width: 7px; height: 7px; border-radius: 1px; background: #b84e46; }
+  .mark i:nth-child(1), .mark i:nth-child(3) { visibility: hidden; }
+  .mark i:nth-child(2), .mark i:nth-child(4) { background: #647850; }
+  .mark i:nth-child(6), .mark i:nth-child(8) { background: #d67562; }
+  .mark i:nth-child(7), .mark i:nth-child(9) { visibility: hidden; }
+  .intro { margin: 33px 0 25px; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(29px, 4vw, 43px); letter-spacing: -.043em; line-height: 1.16; font-weight: 850; }
+  .intro p { margin-top: 9px; color: var(--muted); }
+  .studio { display: grid; grid-template-columns: minmax(244px, 300px) minmax(0, 1fr); gap: 18px; align-items: start; padding-bottom: 26px; }
+  .panel { background: var(--white); border: 1px solid var(--line); border-radius: 16px; }
+  .settings, .palette { padding: 19px; min-width: 0; }
+  h2 { font-size: 17px; font-weight: 800; letter-spacing: -.024em; }
+  .settings h2 { margin-bottom: 14px; }
+  .upload {
+    width: 100%; min-height: 128px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 3px; padding: 12px; background: #faf6ed;
+    border: 1px dashed #c8b6a0; border-radius: 12px; color: var(--ink);
+  }
+  .upload:hover, .upload.drag-over { background: #f3e9d9; border-color: #937358; }
+  .upload .tile { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #f0e2d4; color: #934a3b; font-size: 22px; line-height: 1; margin-bottom: 3px; }
+  .upload small, .subtle { font-size: 12px; color: var(--muted); }
+  .source-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 33px; margin: 5px 0 12px; }
+  .source-line span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .text-btn { border: 0; background: none; color: var(--green); min-height: 32px; padding: 2px 0 2px 5px; white-space: nowrap; font-size: 12px; font-weight: 750; }
+  .text-btn:hover { text-decoration: underline; }
+  .field + .field { margin-top: 15px; }
+  .field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 720; }
+  output { border-radius: 6px; padding: 1px 7px; background: #efeee7; color: #41473e; font-size: 12px; font-variant-numeric: tabular-nums; }
+  input[type="range"] { display: block; margin: 4px 0 0; width: 100%; height: 26px; accent-color: var(--green); cursor: pointer; }
+  .error { font-size: 13px; color: #a2392e; margin-bottom: 12px; }
+  .palette-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; gap: 8px; }
+  .swatches { display: grid; gap: 6px 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+  .swatches li { display: flex; gap: 7px; align-items: center; min-width: 0; font-size: 12px; color: #575b52; font-variant-numeric: tabular-nums; }
+  .swatch { display: grid; place-items: center; flex: 0 0 34px; height: 25px; border: 1px solid #0002; border-radius: 6px; font-size: 11px; font-weight: 800; }
+  .preview { overflow: hidden; min-width: 0; }
+  .preview-head { min-height: 69px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 16px 11px 19px; }
+  .preview-head .subtle { display: block; margin-top: 1px; }
+  .button {
+    display: inline-flex; gap: 7px; align-items: center; justify-content: center; padding: 9px 13px;
+    min-height: 42px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink);
+    background: var(--white); text-decoration: none; font-size: 14px; font-weight: 750; white-space: nowrap;
+  }
+  .button:hover { background: #f0eee7; }
+  .button.primary { color: #fff; background: var(--green); border-color: var(--green); }
+  .button.primary:hover { background: #355542; }
+  .icon { display: inline-grid; place-items: center; width: 19px; height: 19px; flex-shrink: 0; font-size: 18px; line-height: 1; font-weight: 600; }
+  .stage {
+    position: relative; width: 100%; overflow: hidden; background-color: #eeede3;
+    background-image: radial-gradient(#aeac9b 0.65px, transparent 0.65px);
+    background-size: 13px 13px; height: clamp(320px, 54vh, 560px);
+    touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .stage:active { cursor: grabbing; }
+  .stage canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+  .preview-foot, .mode-foot { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 9px 14px; }
+  .preview-foot { border-top: 1px solid var(--line); }
+  .toolset { display: flex; gap: 6px; align-items: center; }
+  .tool { min-width: 41px; min-height: 39px; padding: 4px 9px; }
+  .tool[data-act="fit"] { min-width: 67px; }
+  .scroll-note { font-size: 12px; color: var(--muted); text-align: right; }
+  dialog {
+    border: 0; margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh;
+    max-width: none; max-height: none; background: var(--white); color: var(--ink);
+    overflow: hidden; overscroll-behavior: none; touch-action: none;
+  }
+  dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .mode-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+    min-height: 64px;
+  }
+  .mode-title { font-size: 16px; font-weight: 800; }
+  .mode-stage { height: 100%; min-height: 0; }
+  .mode-foot { padding: 8px max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); min-height: 58px; }
+  .locked .mode-stage { cursor: default; }
+  .lock-action { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .lock-action span { position: relative; }
+  .lock-action::before { content: ""; position: absolute; inset: 0; background: #ffffff35; transform: scaleX(0); transform-origin: left; }
+  .lock-action.holding::before { transition: transform 850ms linear; transform: scaleX(1); }
+  .lock-status { display: inline-flex; align-items: center; gap: 7px; background: var(--soft-green); border-radius: 7px; padding: 5px 9px; color: var(--green); font-size: 13px; font-weight: 750; }
+  .lock-status::before { content: ""; width: 7px; height: 7px; display: block; border-radius: 50%; background: #4d6b4b; }
+  .lock-message { color: var(--green); font-size: 13px; font-weight: 650; }
+  .lock-message[data-status="unavailable"] { color: var(--muted); }
+  .mode-options { display: flex; gap: 7px; align-items: center; }
+  .library { padding-bottom: 32px; }
+  .library-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+  .library-head p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .library-categories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .library-category { min-width: 0; padding: 14px 16px; }
+  .library-category h3 { margin: 0 0 5px; font-size: 15px; }
+  .library-category ul { margin: 0; padding: 0; list-style: none; }
+  .library-category li + li { border-top: 1px solid var(--line); }
+  .library-category a { display: flex; align-items: center; justify-content: space-between; gap: 7px; min-height: 43px; padding: 5px 0; color: var(--green); text-decoration: none; }
+  .library-category a:hover { text-decoration: underline; }
+  .library-category a::after { content: "↗"; flex: 0 0 auto; color: var(--muted); }
+  .toggle { display: inline-flex; gap: 7px; align-items: center; white-space: nowrap; cursor: pointer; font-size: 13px; min-height: 39px; }
+  .toggle input { width: 17px; height: 17px; accent-color: var(--green); margin: 0; }
+  @media (min-width: 701px) {
+    .studio { grid-template-rows: max-content 1fr; row-gap: 14px; }
+    .settings { grid-area: 1 / 1; }
+    .palette { grid-area: 2 / 1; }
+    .preview { grid-area: 1 / 2 / span 2; }
+  }
+  @media (max-width: 700px) {
+    .header-inner { min-height: 59px; }
+    .intro { margin: 23px 0 17px; }
+    .intro p { font-size: 13px; }
+    .studio { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .settings, .palette { padding: 13px; }
+    .settings h2 { margin-bottom: 9px; }
+    .upload { min-height: 70px; display: grid; grid-template-columns: 32px auto; grid-template-rows: auto auto; gap: 0 9px; align-content: center; justify-content: center; align-items: center; text-align: left; }
+    .upload .tile { grid-row: 1 / span 2; margin: 0; }
+    .source-line { min-height: 26px; margin: 2px 0 4px; }
+    .adjustments { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field + .field { margin-top: 0; }
+    .field-head { font-size: 13px; }
+    .preview-head { min-height: 61px; padding: 8px 10px 8px 13px; }
+    .stage { height: clamp(285px, 45vh, 480px); }
+    .mode-stage { height: 100%; }
+    .preview-foot { padding: 7px 10px; }
+    .swatches { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+    .mode-options .button { padding-inline: 9px; }
+    .library-categories { grid-template-columns: minmax(0, 1fr); }
+    .library-head { align-items: flex-start; flex-direction: column; }
+  }
+  @media (max-width: 360px) {
+    .toolset { gap: 3px; }
+    .tool { min-width: 34px; padding-inline: 5px; }
+    .tool[data-act="fit"] { min-width: 58px; }
+    .mode-title { font-size: 14px; }
+    .scroll-note { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="wrap header-inner">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>拼豆圖紙</div>
+    <div class="header-actions">
+      <a class="library-link" href="#library-title">找圖</a>
+      <button class="button" id="download"><span class="icon" aria-hidden="true">↓</span>下載 PNG</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <h1>把圖片變成拼豆圖</h1>
+    <p>選一張圖片，調整格數與顏色，再鎖定畫面對照著拼。</p>
+  </div>
+  <div class="studio">
+    <section class="panel settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">製作圖紙</h2>
+      <input id="file" type="file" accept="image/*" hidden>
+      <button class="upload" id="upload">
+        <span class="tile" aria-hidden="true">＋</span><strong>選擇圖片</strong><small>也可以拖曳圖片到這裡</small>
+      </button>
+      <div class="source-line">
+        <span class="subtle" id="source-label">草莓範例</span>
+        <button class="text-btn" id="sample" hidden>使用範例</button>
+      </div>
+      <p class="error" id="error" role="alert" hidden></p>
+      <div class="adjustments">
+        <div class="field">
+          <div class="field-head"><label for="size">最長邊格數</label><output id="size-value" for="size"></output></div>
+          <input id="size" type="range" min="8" max="100" value="24">
+        </div>
+        <div class="field">
+          <div class="field-head"><label for="colors">色數上限</label><output id="colors-value" for="colors"></output></div>
+          <input id="colors" type="range" min="2" max="24" value="12">
+        </div>
+      </div>
+    </section>
+    <section class="panel preview" aria-labelledby="preview-title">
+      <div class="preview-head">
+        <div><h2 id="preview-title">圖紙預覽</h2><span class="subtle" id="dimensions"></span></div>
+        <button class="button primary" id="open-mode"><span class="icon" aria-hidden="true">⛶</span>拼豆模式</button>
+      </div>
+      <div class="stage" id="preview-stage"><canvas role="img" aria-label="拼豆圖紙預覽"></canvas></div>
+      <div class="preview-foot">
+        <div class="toolset" aria-label="預覽縮放">
+          <button class="button tool" data-act="out" aria-label="縮小">−</button>
+          <button class="button tool" data-act="fit">符合畫面</button>
+          <button class="button tool" data-act="in" aria-label="放大">＋</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="codes">格內色號</label>
+      </div>
+    </section>
+    <section class="panel palette" aria-labelledby="palette-title">
+      <div class="palette-head"><h2 id="palette-title">用色清單</h2><span class="subtle" id="palette-count"></span></div>
+      <ul class="swatches" id="palette"></ul>
+    </section>
+  </div>
+  <section class="library" aria-labelledby="library-title">
+    <div class="library-head">
+      <div>
+        <h2 id="library-title">Q 版拼豆素材</h2>
+        <p>收藏喜歡的圖紙或截圖，再用原圖開啟，保留原有的格線與配色。</p>
+      </div>
+      <input id="pattern-file" type="file" accept="image/*" hidden>
+      <button class="button" id="open-pattern">開啟現成圖紙</button>
+    </div>
+    <p class="error" id="pattern-error" role="alert" hidden></p>
+    <div class="library-categories">
+      <article class="panel library-category">
+        <h3>彩虹小馬</h3>
+        <ul>
+          <li><a href="https://kandipad.com/collection/mlp-perler-ezpnfxse" target="_blank" rel="noopener noreferrer">彩虹黛西、碧琪、紫悅等 15 款</a></li>
+          <li><a href="https://pixiecraft.art/blogs/pxiebeads-patterns/my-little-pony-pattern-projects" target="_blank" rel="noopener noreferrer">柔柔、蘋果嘉兒、月亮公主等</a></li>
+          <li><a href="https://kandipad.com/pattern/fluttershy-mlpfim-perler-4280951" target="_blank" rel="noopener noreferrer">單張圖紙 · 柔柔</a></li>
+          <li><a href="https://kandipad.com/pattern/rainbow-dash-perler-7181411" target="_blank" rel="noopener noreferrer">單張圖紙 · 彩虹黛西</a></li>
+        </ul>
+      </article>
+      <article class="panel library-category">
+        <h3>迪士尼公主</h3>
+        <ul>
+          <li><a href="https://diycandy.com/disney-princess-perler-beads/" target="_blank" rel="noopener noreferrer">小美人魚、長髮公主、貝兒等 30+ 款</a></li>
+          <li><a href="https://activity-mom.com/2023/04/princess-perler-beads/" target="_blank" rel="noopener noreferrer">Q 版小公主拼豆圖紙</a></li>
+          <li><a href="https://images.fun.com/printables/geeky-craft-patterns-disney-princess-perler-beads.pdf" target="_blank" rel="noopener noreferrer">公主拼豆圖紙 · PDF</a></li>
+        </ul>
+      </article>
+      <article class="panel library-category">
+        <h3>漫威英雄</h3>
+        <ul>
+          <li><a href="https://diycandy.com/superhero-perler-beads/" target="_blank" rel="noopener noreferrer">鋼鐵人、美國隊長、浩克等</a></li>
+          <li><a href="https://diycandy.com/spider-man-perler-beads/" target="_blank" rel="noopener noreferrer">蜘蛛人系列 10+ 款</a></li>
+          <li><a href="https://www.darcyandbrian.com/free-printable-superhero-perler-bead-patterns/" target="_blank" rel="noopener noreferrer">超級英雄圖紙包 10 款</a></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</main>
+<dialog id="mode" aria-label="拼豆模式">
+  <div class="mode-head">
+    <div>
+      <p class="mode-title" id="mode-title">拼豆模式</p>
+      <span class="lock-status" id="lock-status" hidden>畫面已鎖定</span>
+    </div>
+    <div class="mode-options">
+      <button class="button" id="close-mode">返回</button>
+      <button class="button primary lock-action" id="lock"><span>鎖定畫面</span></button>
+    </div>
+  </div>
+  <div class="stage mode-stage" id="mode-stage"><canvas role="img" aria-label="拼豆對照圖"></canvas></div>
+  <div class="mode-foot">
+    <div class="toolset" id="mode-tools" aria-label="圖紙縮放">
+      <button class="button tool" data-act="out" aria-label="縮小">−</button>
+      <button class="button tool" data-act="fit">符合畫面</button>
+      <button class="button tool" data-act="in" aria-label="放大">＋</button>
+    </div>
+    <p class="scroll-note" id="mode-help">拖曳移動，雙指縮放</p>
+    <p class="lock-message" id="lock-help" role="status" hidden></p>
+  </div>
+</dialog>
+<script>
+"use strict";
+
+const $ = (selector) => document.querySelector(selector);
+const fileInput = $("#file");
+const sizeInput = $("#size");
+const colorInput = $("#colors");
+const codesInput = $("#codes");
+const dialog = $("#mode");
+const lockButton = $("#lock");
+const sourceLabel = $("#source-label");
+const errorMessage = $("#error");
+const makeCanvas = (width, height) => Object.assign(document.createElement("canvas"), { width, height });
+
+const sampleColors = {
+  o: "#9b3c39", r: "#e96559", d: "#c84845", l: "#f68671", h: "#ffb29c",
+  y: "#ffe1a3", s: "#42623f", g: "#739655", k: "#a7b970",
+};
+const sampleRows = {
+  2: [11, "ss"],
+  3: [7, "sssksgsss"],
+  4: [5, "ssgkgkgkggsss"],
+  5: [4, "ssggggkkgggggsss"],
+  6: [4, "ossgkgsggkgsssoo"],
+  7: [3, "ohrssgsrsgssrddo"],
+  8: [2, "ohllrrssrsrrrdddo"],
+  9: [2, "ohlylrrrrylrrrddo"],
+  10: [2, "ohllrryrrrrrrdddo"],
+  11: [2, "olrlrrrrrryrrdydo"],
+  12: [2, "olrrryrrrrrrrrddo"],
+  13: [3, "orrrrrrrryrrdddo"],
+  14: [3, "orrryrrrrrrdydo"],
+  15: [4, "orrrrrryrrrddo"],
+  16: [4, "orryrrrrrrddo"],
+  17: [5, "orrrrrryddo"],
+  18: [5, "oorrrrrddo"],
+  19: [6, "orrryddoo"],
+  20: [7, "oordddo"],
+  21: [9, "oooo"],
+};
+function makeSample() {
+  const canvas = makeCanvas(24, 24);
+  const context = canvas.getContext("2d");
+  for (const [row, [start, pixels]] of Object.entries(sampleRows)) {
+    [...pixels].forEach((pixel, index) => {
+      context.fillStyle = sampleColors[pixel];
+      context.fillRect(start + index, Number(row), 1, 1);
+    });
+  }
+  return canvas;
+}
+
+const sample = makeSample();
+let source = sample;
+let pattern;
+let board;
+let referenceImage = null;
+let locked = false;
+let screenLock = null;
+let wakeRequestId = 0;
+let loadVersion = 0;
+let referenceVersion = 0;
+let holdTimer;
+let skipPointerClick = false;
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const channelWeights = [0.3, 0.59, 0.11];
+const toHex = (rgb) => "#" + rgb.map((channel) => channel.toString(16).padStart(2, "0")).join("");
+
+function splitPalette(entries, limit) {
+  if (entries.length <= limit) return entries.map(({ rgb }) => rgb);
+  const boxes = [entries];
+  const measure = (box) => {
+    const ranges = channelWeights.map((weight, channel) => {
+      const values = box.map(({ rgb }) => rgb[channel]);
+      return (Math.max(...values) - Math.min(...values)) * Math.sqrt(weight);
+    });
+    return { channel: ranges.indexOf(Math.max(...ranges)), score: Math.max(...ranges) ** 2 * box.reduce((sum, entry) => sum + entry.count, 0) };
+  };
+  while (boxes.length < limit) {
+    let best = null;
+    boxes.forEach((box, index) => {
+      if (box.length < 2) return;
+      const measurement = measure(box);
+      if (!best || measurement.score > best.score) best = { ...measurement, index };
+    });
+    if (!best) break;
+    const box = boxes[best.index];
+    box.sort((a, b) => a.rgb[best.channel] - b.rgb[best.channel]);
+    const half = box.reduce((sum, entry) => sum + entry.count, 0) / 2;
+    let split = 1;
+    let count = box[0].count;
+    while (count < half && split < box.length - 1) count += box[split++].count;
+    boxes.splice(best.index, 1, box.slice(0, split), box.slice(split));
+  }
+  return boxes.map((box) => {
+    const count = box.reduce((sum, entry) => sum + entry.count, 0);
+    return channelWeights.map((_, channel) => Math.round(box.reduce((sum, entry) => sum + entry.rgb[channel] * entry.count, 0) / count));
+  });
+}
+
+function convert(image, maxSize, maxColors) {
+  const longest = Math.max(image.width, image.height);
+  const width = Math.max(1, Math.round(image.width / longest * maxSize));
+  const height = Math.max(1, Math.round(image.height / longest * maxSize));
+  const thumbnail = makeCanvas(width, height).getContext("2d", { willReadFrequently: true });
+  thumbnail.imageSmoothingEnabled = image !== sample;
+  thumbnail.imageSmoothingQuality = "high";
+  thumbnail.drawImage(image, 0, 0, width, height);
+  const { data } = thumbnail.getImageData(0, 0, width, height);
+  const pixels = [];
+  const histogram = new Map();
+  for (let offset = 0; offset < data.length; offset += 4) {
+    const opacity = data[offset + 3] / 255;
+    if (opacity < 0.5) {
+      pixels.push(null);
+      continue;
+    }
+    const rgb = [0, 1, 2].map((channel) => Math.round(data[offset + channel] * opacity + 255 * (1 - opacity)));
+    pixels.push(rgb);
+    const key = toHex(rgb);
+    if (histogram.has(key)) histogram.get(key).count++;
+    else histogram.set(key, { rgb, count: 1 });
+  }
+
+  const palette = splitPalette([...histogram.values()], maxColors).map((rgb) => ({ rgb, hex: toHex(rgb), count: 0 }));
+  const cells = pixels.map((rgb) => {
+    if (!rgb) return null;
+    let closest = null;
+    let least = Infinity;
+    for (const color of palette) {
+      const distance = channelWeights.reduce((sum, weight, channel) => sum + weight * (rgb[channel] - color.rgb[channel]) ** 2, 0);
+      if (distance < least) {
+        least = distance;
+        closest = color;
+      }
+    }
+    closest.count++;
+    return closest;
+  });
+  const used = palette.filter((color) => color.count).sort((a, b) => b.count - a.count);
+  used.forEach((color, index) => { color.code = String(index + 1); });
+  return { width, height, cells, palette: used, total: used.reduce((sum, color) => sum + color.count, 0) };
+}
+
+function textOn(color) {
+  const [r, g, b] = color.rgb;
+  return 0.299 * r + 0.587 * g + 0.114 * b >= 155 ? "#241e1d" : "#fffefa";
+}
+
+function makeBoard(showCodes) {
+  const { width, height, cells } = pattern;
+  const unit = 24;
+  const gutter = 23;
+  const edge = gutter * 2;
+  const canvas = makeCanvas(width * unit + edge, height * unit + edge);
+  const context = canvas.getContext("2d");
+  const right = gutter + width * unit;
+  const bottom = gutter + height * unit;
+  context.fillStyle = "#fffdf7";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "#f7f5eb";
+  context.fillRect(gutter, gutter, width * unit, height * unit);
+  for (let index = 0; index < cells.length; index++) {
+    const x = gutter + (index % width) * unit;
+    const y = gutter + Math.floor(index / width) * unit;
+    const color = cells[index];
+    if (color) {
+      context.fillStyle = color.hex;
+      context.fillRect(x, y, unit, unit);
+      if (showCodes) {
+        context.fillStyle = textOn(color);
+        context.font = "bold 12px system-ui";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText(color.code, x + unit / 2, y + unit / 2);
+      }
+    } else {
+      context.fillStyle = "#d5d0c1";
+      context.beginPath();
+      context.arc(x + unit / 2, y + unit / 2, 1.35, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+  context.font = "bold 11px system-ui";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillStyle = "#666557";
+  function ruler(length, vertical) {
+    for (let i = 0; i <= length; i++) {
+      const major = i % 5 === 0;
+      const position = gutter + i * unit;
+      const boundary = i === 0 || i === length;
+      context.strokeStyle = boundary ? "#8f8877" : major ? "#493c375c" : "#493c3736";
+      context.lineWidth = major || boundary ? 1.6 : 1;
+      context.beginPath();
+      if (vertical) { context.moveTo(gutter, position); context.lineTo(right, position); }
+      else { context.moveTo(position, gutter); context.lineTo(position, bottom); }
+      context.stroke();
+      if (i === 0 || (i !== 1 && i !== length && !major)) continue;
+      const center = position - unit / 2;
+      if (vertical) { context.fillText(i, gutter / 2, center); context.fillText(i, right + gutter / 2, center); }
+      else { context.fillText(i, center, gutter / 2); context.fillText(i, center, bottom + gutter / 2); }
+    }
+  }
+  ruler(width, false);
+  ruler(height, true);
+  context.strokeStyle = "#c9c4b6";
+  context.lineWidth = 1;
+  context.strokeRect(.5, .5, canvas.width - 1, canvas.height - 1);
+  return canvas;
+}
+
+function paletteItem(color) {
+  const row = document.createElement("li");
+  const chip = document.createElement("span");
+  const count = document.createElement("span");
+  chip.className = "swatch";
+  chip.style.background = color.hex;
+  chip.style.color = textOn(color);
+  chip.textContent = color.code;
+  chip.title = color.hex;
+  count.textContent = color.count + " 顆";
+  row.append(chip, count);
+  return row;
+}
+
+function createViewport(stage, controls, getImage, preventsMotion = () => false) {
+  const canvas = stage.querySelector("canvas");
+  const context = canvas.getContext("2d");
+  const pointers = new Map();
+  let zoom = 1;
+  let x = 0;
+  let y = 0;
+  const zoomMin = .65;
+  const zoomMax = 8;
+
+  function draw() {
+    const { clientWidth: width, clientHeight: height } = stage;
+    const image = getImage();
+    if (!image || !width || !height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const pixelWidth = Math.round(width * dpr);
+    const pixelHeight = Math.round(height * dpr);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
+    const pad = Math.max(0, Math.min(56, Math.min(width, height) * .11));
+    const fit = Math.min((width - pad) / image.width, (height - pad) / image.height);
+    const w = image.width * fit * zoom;
+    const h = image.height * fit * zoom;
+    x = clamp(x, -(width + w) / 2 + 36, (width + w) / 2 - 36);
+    y = clamp(y, -(height + h) / 2 + 36, (height + h) / 2 - 36);
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    context.clearRect(0, 0, width, height);
+    context.shadowColor = "#3a30252e";
+    context.shadowBlur = 15;
+    context.shadowOffsetY = 4;
+    context.imageSmoothingEnabled = true;
+    context.drawImage(image, (width - w) / 2 + x, (height - h) / 2 + y, w, h);
+    controls.querySelector('[data-act="out"]').disabled = zoom <= zoomMin;
+    controls.querySelector('[data-act="in"]').disabled = zoom >= zoomMax;
+  }
+
+  function fit() {
+    zoom = 1;
+    x = 0;
+    y = 0;
+    draw();
+  }
+
+  function scaleAt(next, from, to = from) {
+    const limited = clamp(next, zoomMin, zoomMax);
+    const ratio = limited / zoom;
+    x = to.x - (from.x - x) * ratio;
+    y = to.y - (from.y - y) * ratio;
+    zoom = limited;
+    draw();
+  }
+
+  function point(event) {
+    const bounds = stage.getBoundingClientRect();
+    return { x: event.clientX - bounds.left - bounds.width / 2, y: event.clientY - bounds.top - bounds.height / 2 };
+  }
+
+  function gesture() {
+    const [a, b] = pointers.values();
+    if (!b) return { center: a, distance: 0 };
+    return {
+      center: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+      distance: Math.hypot(a.x - b.x, a.y - b.y),
+    };
+  }
+
+  stage.addEventListener("pointerdown", (event) => {
+    if (preventsMotion() || event.button !== 0 || pointers.size >= 2) return;
+    pointers.set(event.pointerId, point(event));
+    stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener("pointermove", (event) => {
+    if (preventsMotion() || !pointers.has(event.pointerId)) return;
+    const before = gesture();
+    pointers.set(event.pointerId, point(event));
+    const after = gesture();
+    const ratio = before.distance > 1 ? after.distance / before.distance : 1;
+    scaleAt(zoom * ratio, before.center, after.center);
+  });
+  for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    stage.addEventListener(name, (event) => pointers.delete(event.pointerId));
+  }
+  stage.addEventListener("contextmenu", (event) => event.preventDefault());
+  stage.addEventListener("wheel", (event) => {
+    if (preventsMotion()) {
+      event.preventDefault();
+      return;
+    }
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+    scaleAt(zoom * Math.exp(-delta * .008), point(event));
+  }, { passive: false });
+  controls.addEventListener("click", (event) => {
+    const action = event.target.closest("[data-act]")?.dataset.act;
+    if (preventsMotion() || !action) return;
+    if (action === "fit") fit();
+    else scaleAt(zoom * (action === "in" ? 1.25 : .8), { x: 0, y: 0 });
+  });
+  new ResizeObserver(draw).observe(stage);
+  return { draw, fit, clearPointers: () => pointers.clear() };
+}
+
+const preview = createViewport($("#preview-stage"), $(".preview-foot"), () => board);
+const modeView = createViewport($("#mode-stage"), $("#mode-tools"), () => referenceImage || board, () => locked);
+
+function refreshBoard() {
+  board = makeBoard(codesInput.checked);
+  preview.draw();
+  modeView.draw();
+}
+
+function updatePattern() {
+  const size = Number(sizeInput.value);
+  const colors = Number(colorInput.value);
+  $("#size-value").value = size + " 格";
+  $("#colors-value").value = colors + " 色";
+  const dimensionsBefore = pattern && [pattern.width, pattern.height].join("×");
+  pattern = convert(source, size, colors);
+  const dimensions = [pattern.width, pattern.height].join("×");
+  $("#dimensions").textContent = pattern.width + " × " + pattern.height + " 格 · " + pattern.total + " 顆";
+  $("#palette-count").textContent = pattern.palette.length + " 色";
+  $("#palette").replaceChildren(...pattern.palette.map(paletteItem));
+  if (!pattern.total) $("#palette").textContent = "這張圖紙沒有需要拼放的格子。";
+  refreshBoard();
+  if (dimensionsBefore !== dimensions) preview.fit();
+}
+
+function showError(message = "") {
+  errorMessage.textContent = message;
+  errorMessage.hidden = !message;
+}
+
+async function decodePicture(file, maxEdge) {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    if (!image.naturalWidth || !image.naturalHeight) throw new Error("Empty image");
+    const longest = Math.max(image.naturalWidth, image.naturalHeight);
+    const ratio = Math.min(1, maxEdge / longest);
+    const normalized = makeCanvas(Math.max(1, Math.round(image.naturalWidth * ratio)), Math.max(1, Math.round(image.naturalHeight * ratio)));
+    const context = normalized.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    context.drawImage(image, 0, 0, normalized.width, normalized.height);
+    return normalized;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function loadFile(file) {
+  const current = ++loadVersion;
+  showError();
+  try {
+    const normalized = await decodePicture(file, 1200);
+    if (current !== loadVersion) return;
+    source = normalized;
+    sourceLabel.textContent = file.name;
+    sourceLabel.title = file.name;
+    $("#sample").hidden = false;
+    updatePattern();
+    preview.fit();
+  } catch {
+    if (current === loadVersion) showError("無法開啟這張圖片。請試試 JPG、PNG 或 WebP。");
+  }
+}
+
+$("#upload").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", () => {
+  if (fileInput.files[0]) loadFile(fileInput.files[0]);
+  fileInput.value = "";
+});
+const upload = $("#upload");
+upload.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
+  upload.classList.add("drag-over");
+});
+upload.addEventListener("dragleave", () => upload.classList.remove("drag-over"));
+upload.addEventListener("drop", (event) => {
+  event.preventDefault();
+  upload.classList.remove("drag-over");
+  if (event.dataTransfer.files[0]) loadFile(event.dataTransfer.files[0]);
+});
+$("#sample").addEventListener("click", () => {
+  loadVersion++;
+  source = sample;
+  sourceLabel.textContent = "草莓範例";
+  sourceLabel.removeAttribute("title");
+  $("#sample").hidden = true;
+  sizeInput.value = 24;
+  colorInput.value = 12;
+  showError();
+  updatePattern();
+  preview.fit();
+});
+let renderFrame;
+for (const control of [sizeInput, colorInput]) {
+  control.addEventListener("input", () => {
+    cancelAnimationFrame(renderFrame);
+    renderFrame = requestAnimationFrame(updatePattern);
+  });
+}
+codesInput.addEventListener("change", refreshBoard);
+
+const wakeMessage = $("#lock-help");
+
+function showWakeStatus(message, status = "") {
+  wakeMessage.textContent = message;
+  wakeMessage.dataset.status = status;
+}
+
+async function keepScreenAwake() {
+  if (!locked || document.visibilityState !== "visible" || (screenLock && !screenLock.released)) return;
+  if (!navigator.wakeLock) {
+    showWakeStatus("目前無法保持常亮，請檢查裝置的自動鎖定設定。", "unavailable");
+    return;
+  }
+  const requestId = ++wakeRequestId;
+  showWakeStatus("正在開啟螢幕常亮…");
+  try {
+    const sentinel = await navigator.wakeLock.request("screen");
+    if (requestId !== wakeRequestId || !locked || document.visibilityState !== "visible") {
+      await sentinel.release();
+      return;
+    }
+    screenLock = sentinel;
+    sentinel.addEventListener("release", () => {
+      if (screenLock !== sentinel) return;
+      screenLock = null;
+      if (locked) showWakeStatus("螢幕常亮已暫停，返回此頁時會重試。", "unavailable");
+    }, { once: true });
+    if (sentinel.released) {
+      screenLock = null;
+      showWakeStatus("裝置暫未允許螢幕常亮。", "unavailable");
+      return;
+    }
+    showWakeStatus("螢幕常亮已啟用");
+  } catch {
+    if (requestId === wakeRequestId && locked) showWakeStatus("裝置暫未允許螢幕常亮。", "unavailable");
+  }
+}
+
+function stopKeepingScreenAwake() {
+  wakeRequestId++;
+  const sentinel = screenLock;
+  screenLock = null;
+  if (sentinel && !sentinel.released) sentinel.release().catch(() => {});
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") keepScreenAwake();
+  else stopKeepingScreenAwake();
+});
+
+function setLocked(value) {
+  locked = value;
+  modeView.clearPointers();
+  dialog.classList.toggle("locked", locked);
+  $("#mode-title").hidden = locked;
+  $("#lock-status").hidden = !locked;
+  $("#close-mode").hidden = locked;
+  $("#mode-tools").hidden = locked;
+  $("#mode-help").hidden = locked;
+  $("#lock-help").hidden = !locked;
+  lockButton.firstElementChild.textContent = locked ? "長按解鎖" : "鎖定畫面";
+  lockButton.setAttribute("aria-pressed", String(locked));
+  if (locked) keepScreenAwake();
+  else stopKeepingScreenAwake();
+}
+function stopHold() {
+  clearTimeout(holdTimer);
+  lockButton.classList.remove("holding");
+}
+function openReader(reference = null) {
+  referenceImage = reference;
+  $("#mode-title").textContent = reference ? "原圖對照" : "拼豆模式";
+  setLocked(false);
+  dialog.showModal();
+  modeView.fit();
+}
+$("#open-mode").addEventListener("click", () => {
+  referenceVersion++;
+  openReader();
+});
+const referenceInput = $("#pattern-file");
+$("#open-pattern").addEventListener("click", () => referenceInput.click());
+referenceInput.addEventListener("change", async () => {
+  const file = referenceInput.files[0];
+  if (!file) return;
+  referenceInput.value = "";
+  const version = ++referenceVersion;
+  const error = $("#pattern-error");
+  error.hidden = true;
+  try {
+    const reference = await decodePicture(file, 2800);
+    if (version === referenceVersion) openReader(reference);
+  } catch {
+    if (version !== referenceVersion) return;
+    error.textContent = "無法開啟圖紙。請選擇 JPG、PNG、WebP 或圖紙截圖。";
+    error.hidden = false;
+  }
+});
+$("#close-mode").addEventListener("click", () => {
+  if (!locked) dialog.close();
+});
+dialog.addEventListener("cancel", (event) => {
+  if (locked) event.preventDefault();
+});
+dialog.addEventListener("close", () => {
+  stopHold();
+  stopKeepingScreenAwake();
+  referenceImage = null;
+});
+dialog.addEventListener("contextmenu", (event) => { if (locked) event.preventDefault(); });
+for (const gesture of ["gesturestart", "gesturechange", "gestureend"]) {
+  dialog.addEventListener(gesture, (event) => event.preventDefault(), { passive: false });
+}
+lockButton.addEventListener("pointerdown", (event) => {
+  if (!event.isPrimary || event.button !== 0) return;
+  skipPointerClick = false;
+  if (!locked) return;
+  lockButton.setPointerCapture(event.pointerId);
+  lockButton.classList.add("holding");
+  holdTimer = setTimeout(() => {
+    skipPointerClick = true;
+    stopHold();
+    setLocked(false);
+  }, 850);
+});
+lockButton.addEventListener("pointermove", (event) => {
+  if (!locked) return;
+  const bounds = lockButton.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) stopHold();
+});
+for (const name of ["pointerup", "pointercancel", "lostpointercapture", "blur"]) lockButton.addEventListener(name, stopHold);
+lockButton.addEventListener("click", (event) => {
+  if (event.detail === 0) { setLocked(!locked); return; }
+  if (!skipPointerClick && !locked) setLocked(true);
+  skipPointerClick = false;
+});
+
+$("#download").addEventListener("click", () => {
+  const filename = "拼豆圖紙-" + pattern.width + "x" + pattern.height + ".png";
+  board.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }, "image/png");
+});
+
+updatePattern();
+</script>
+</body>
+</html>
